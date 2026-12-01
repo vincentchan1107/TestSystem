@@ -746,9 +746,89 @@
       50% { box-shadow: inset 0 0 0 7px #fff, inset 0 0 0 16px #ffe14a, 0 0 32px rgba(255, 225, 74, .65); }
     }
     @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    .slide.gun { align-items: center; justify-content: center; text-align: center; gap: 6px; overflow: hidden; }
+    .gunstage { width: min(980px, 100%); height: min(430px, 54vh); display: flex; align-items: center; justify-content: center; }
+    .guncap { font-size: clamp(18px, 2.2vw, 28px); font-weight: 900; min-height: 1.3em; }
+    .gundots { display: flex; gap: 8px; justify-content: center; }
+    .gundots i { width: 10px; height: 10px; border-radius: 99px; background: rgba(92, 35, 72, .22); }
+    .gundots i.on { background: var(--gold-2); }
+    .folk { width: 46px; height: 64px; position: relative; display: inline-block; }
+    .folk b { position: relative; display: block; width: 24px; height: 24px; margin: 0 auto 2px; border-radius: 50%; background: #ffd7c2; }
+    .folk b::before, .folk b::after { content: ""; position: absolute; top: 9px; width: 3px; height: 3px; border-radius: 50%; background: #5c2348; }
+    .folk b::before { left: 6px; }
+    .folk b::after { right: 6px; }
+    .folk s { display: block; height: 34px; border-radius: 16px 16px 12px 12px; background: #ff8fb8; }
+    .ring { position: relative; width: min(340px, 46vh); height: min(340px, 46vh); }
+    .ring .folk { position: absolute; left: 50%; top: 50%; margin: -32px 0 0 -23px; transform: rotate(calc(var(--i) * 22.5deg)) translateY(-132px) rotate(calc(var(--i) * -22.5deg)); }
+    .ring .folk:nth-child(3n) s { background: #7ec8ff; }
+    .ring .folk:nth-child(3n+1) s { background: #ffd23a; }
+    .circlewrap { display: flex; align-items: center; gap: 28px; }
+    .blaster { width: 150px; height: auto; overflow: visible; }
+    .lasershot { display: flex; align-items: center; position: relative; }
+    .laser {
+      width: min(220px, 28vw); height: 5px; margin: 0 6px; border-radius: 99px;
+      background: #ff2d4a; box-shadow: 0 0 10px #ff2d4a, 0 0 2px #fff;
+      transform-origin: left center; transform: scaleX(0);
+      animation: zap .6s ease forwards .2s;
+    }
+    .laser.short { width: 72px; animation: zap .9s ease infinite alternate; }
+    .victim { animation: struck .45s ease .7s both; }
+    .outmark {
+      margin-left: 18px;
+      color: #ff2d4a; border: 6px solid #ff2d4a; border-radius: 12px;
+      font-size: clamp(42px, 6vw, 72px); font-weight: 900; letter-spacing: .08em; line-height: 1;
+      padding: 2px 10px; background: rgba(255, 255, 255, .88);
+      transform: rotate(-14deg) scale(0);
+      animation: outpop .35s ease forwards 1.05s;
+    }
+    .countshow { position: relative; width: 180px; height: 180px; }
+    .countshow span {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-size: 140px; font-weight: 900; color: var(--gold-2); opacity: 0;
+      animation: ticknum 5s linear infinite;
+    }
+    .countshow span:nth-child(2) { animation-delay: 1s; }
+    .countshow span:nth-child(3) { animation-delay: 2s; }
+    .countshow span:nth-child(4) { animation-delay: 3s; }
+    .countshow span:nth-child(5) { animation-delay: 4s; }
+    .called { font-size: clamp(28px, 4vw, 42px); font-weight: 900; }
+    .called b { color: var(--gold-2); font-size: 1.4em; }
+    .rps { display: flex; gap: 28px; align-items: flex-end; }
+    .rps .seat { display: flex; flex-direction: column; align-items: center; gap: 6px; animation: rise .45s ease; }
+    .rps .seat:nth-child(2) { animation-delay: .2s; }
+    .rps .seat:nth-child(3) { animation-delay: .4s; }
+    .mitt { width: 54px; height: 44px; background: #ffd7c2; border-radius: 16px; position: relative; }
+    .mitt.rock { width: 42px; height: 42px; border-radius: 50%; }
+    .mitt.scissors::before, .mitt.scissors::after {
+      content: ""; position: absolute; top: -16px; width: 10px; height: 22px; border-radius: 8px; background: #ffd7c2;
+    }
+    .mitt.scissors::before { left: 12px; transform: rotate(-18deg); }
+    .mitt.scissors::after { right: 12px; transform: rotate(18deg); }
+    .mitt.paper { width: 58px; height: 48px; border-radius: 14px; }
+    .rps .badge { animation: popin .3s ease forwards .8s; transform: scale(0); }
+    .rps .seat:nth-child(1) .badge { background: #f5c451; color: #6a4300; }
+    .rps .seat:nth-child(2) .badge { background: #d5dee8; color: #3d4a58; }
+    .rps .seat:nth-child(3) .badge { background: #e0a36a; color: #5c3414; }
+    @keyframes popin { to { transform: scale(1); } }
+    @keyframes zap { to { transform: scaleX(1); } }
+    @keyframes struck { 40% { transform: translateX(10px); } 100% { transform: none; filter: drop-shadow(0 0 10px #ff2d4a); } }
+    @keyframes outpop { to { transform: rotate(-14deg) scale(1); } }
+    @keyframes ticknum {
+      0% { opacity: 0; transform: scale(1.25); }
+      5% { opacity: 1; transform: scale(1); }
+      18% { opacity: 1; }
+      20%, 100% { opacity: 0; transform: scale(.85); }
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) {
       .prompt, .count-num, .clock.danger, .stamp.time, .floaty, .starbit, #fx.flash::before,
-      .lamps i, .marquee-track, body.hurry #stage, .place.gold, .place.silver, .trophy, .cup i { animation: none; }
+      .lamps i, .marquee-track, body.hurry #stage, .place.gold, .place.silver, .trophy, .cup i,
+      .laser, .victim, .outmark, .countshow span, .rps .seat, .rps .badge { animation: none; }
+      .laser { transform: none; }
+      .outmark { transform: rotate(-14deg) scale(1); }
+      .rps .badge { transform: scale(1); }
+      .countshow span { opacity: 0; }
+      .countshow span:last-child { opacity: 1; transform: none; }
     }
   </style>
 </head>
@@ -894,7 +974,9 @@
         awardGameId: null,
         clipBack: null,
         awardBack: null,
-        gamesetBack: null
+        gamesetBack: null,
+        gunBack: null,
+        gunScene: 0
       };
     }
 
@@ -908,6 +990,7 @@
     let audioCtx = null;
     let markAt = 0;
     let lastStep = { t: 0, id: -1, field: '' };
+    let gunTimer = 0;
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, (ch) => ({
@@ -1690,6 +1773,7 @@
       if (state.slide === 'clip') return '雞腸動作堂';
       if (state.slide === 'award') return '頒獎';
       if (state.slide === 'gameset') return '遊戲設定';
+      if (state.slide === 'gun') return '善良的槍';
       if (state.slide === 'master') return '主持人';
       if (state.slide === 'draw') return '抽第一組';
       return '動作猜字';
@@ -1701,12 +1785,13 @@
       const backBtn = state.rankBack ? '<button type="button" data-act="resume-rank">返去繼續</button>' : '';
       const nameBtn = state.slide === 'master' ? '' : '<button type="button" data-act="master">改組名</button>';
       const clipBtn = state.slide === 'clip' ? '' : '<button type="button" data-act="clip">雞腸動作堂</button>';
+      const gunBtn = state.slide === 'gun' ? '' : '<button type="button" data-act="gun">善良的槍</button>';
       const setBtn = state.slide === 'gameset' ? '' : '<button type="button" data-act="gameset">遊戲設定</button>';
       const awardBtn = state.slide === 'award' ? '' : '<button type="button" data-act="award">頒獎</button>';
       return '<div class="menu" data-act="noop">' +
         '<button type="button" data-act="fullscreen">' + (document.fullscreenElement ? '離開全螢幕' : '全螢幕') + '</button>' +
         '<button type="button" data-act="mute">' + (state.sound ? '關閉音效' : '開啟音效') + '</button>' +
-        nameBtn + clipBtn + setBtn + awardBtn +
+        nameBtn + clipBtn + gunBtn + setBtn + awardBtn +
         '<p class="keys">快捷鍵：1 對 · 2 錯 · 3 跳過 · ⌫ 撤銷</p>' +
         liveBtn + backBtn + endBtn +
         '<button type="button" data-act="ask-reset">重新由頭</button>' +
@@ -1971,12 +2056,70 @@
         cards + '<div class="row"><button type="button" class="ghost" data-act="add-game">加一個遊戲</button>' +
         '<button type="button" class="primary" data-act="gameset-back">返回</button></div></section>';
     }
+    function fingerGunSvg() {
+      return '<svg class="blaster" viewBox="0 0 130 78" aria-hidden="true">' +
+        '<rect x="8" y="34" width="52" height="28" rx="14" fill="#ffd7c2"/>' +
+        '<rect x="52" y="38" width="62" height="14" rx="7" fill="#ffd7c2"/>' +
+        '<rect x="38" y="10" width="14" height="28" rx="7" transform="rotate(-32 45 24)" fill="#ffd7c2"/>' +
+        '<circle cx="112" cy="45" r="4" fill="#ff2d4a"/></svg>';
+    }
+    function folkHtml(cls) {
+      return '<i class="folk ' + (cls || '') + '" aria-hidden="true"><b></b><s></s></i>';
+    }
+    function ensureKindGun() {
+      ensureGames();
+      if (state.games.some((g) => g.name === '善良的槍')) return;
+      const id = state.games.reduce((m, g) => Math.max(m, g.id), 0) + 1;
+      state.games.push(Object.assign(blankGame(id), { name: '善良的槍' }));
+    }
+    function gunHtml() {
+      const scene = ((Number(state.gunScene) || 0) % 4 + 4) % 4;
+      const caps = [
+        '16 人圍成一圈，用手指槍互指',
+        '其中一人講 15 至 20，然後倒數',
+        '由 1 數到目標數字，最後一個被激光射中，出局',
+        '淨返 3 人，包剪揼分冠、亞、季'
+      ];
+      let stage = '';
+      if (scene === 0) {
+        const folks = Array.from({ length: 16 }, (_, i) => '<i class="folk" style="--i:' + i + '" aria-hidden="true"><b></b><s></s></i>').join('');
+        stage = '<div class="circlewrap">' + fingerGunSvg() + '<i class="laser short"></i><div class="ring">' + folks + '</div></div>';
+      } else if (scene === 1) {
+        stage = '<div><p class="called">叫咗 <b>18</b></p><div class="countshow" aria-hidden="true"><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div></div>';
+      } else if (scene === 2) {
+        stage = '<div class="lasershot">' + fingerGunSvg() + '<i class="laser"></i>' + folkHtml('victim') + '<b class="outmark">OUT</b></div>';
+      } else {
+        const seats = [['rock', '冠'], ['scissors', '亞'], ['paper', '季']];
+        stage = '<div class="rps">' + seats.map(([hand, badge]) =>
+          '<div class="seat">' + folkHtml('') + '<i class="mitt ' + hand + '"></i><span class="badge">' + badge + '</span></div>'
+        ).join('') + '</div>';
+      }
+      const dots = caps.map((_, i) => '<i class="' + (i === scene ? 'on' : '') + '"></i>').join('');
+      return '<section class="slide gun"><h2>善良的槍</h2><div class="gunstage">' + stage + '</div><p class="guncap">' + caps[scene] + '</p>' +
+        '<div class="gundots">' + dots + '</div><div class="row">' +
+        '<button type="button" class="ghost" data-act="gun-prev">上一格</button>' +
+        '<button type="button" class="ghost" data-act="gun-next">下一格</button>' +
+        '<button type="button" class="primary" data-act="gun-back">返回</button></div></section>';
+    }
+    function armGun() {
+      clearTimeout(gunTimer);
+      gunTimer = 0;
+      if (state.slide !== 'gun') return;
+      const beats = [3600, 5200, 3400, 4200];
+      const scene = ((Number(state.gunScene) || 0) % 4 + 4) % 4;
+      gunTimer = setTimeout(() => {
+        if (state.slide !== 'gun') return;
+        state.gunScene = (scene + 1) % 4;
+        render();
+      }, beats[scene]);
+    }
     function viewHtml() {
       switch (state.slide) {
         case 'rules': return rulesHtml();
         case 'clip': return clipHtml();
         case 'award': return awardHtml();
         case 'gameset': return gamesetHtml();
+        case 'gun': return gunHtml();
         case 'master': return masterHtml();
         case 'draw': return drawHtml();
         case 'ready': return readyHtml();
@@ -1994,6 +2137,8 @@
       document.body.dataset.slide = state.slide;
       if (state.slide !== 'play') document.body.classList.remove('hurry');
       if (state.slide === 'play') paintTime(Math.max(0, state.deadline - Date.now()));
+      if (state.slide === 'gun') armGun();
+      else { clearTimeout(gunTimer); gunTimer = 0; }
       save();
     }
 
@@ -2012,6 +2157,10 @@
       if (name === 'pick-game') { state.awardGameId = +el.dataset.id; render(); return; }
       if (name === 'award-list') { state.awardGameId = null; render(); return; }
       if (name === 'award-back') { closeSide('awardBack'); return; }
+      if (name === 'gun') { state.gunScene = 0; ensureKindGun(); openSide('gun', 'gunBack'); return; }
+      if (name === 'gun-back') { closeSide('gunBack'); return; }
+      if (name === 'gun-next') { state.gunScene = ((Number(state.gunScene) || 0) + 1) % 4; render(); return; }
+      if (name === 'gun-prev') { state.gunScene = ((Number(state.gunScene) || 0) + 3) % 4; render(); return; }
       if (name === 'gameset') { openSide('gameset', 'gamesetBack'); return; }
       if (name === 'gameset-back') { closeSide('gamesetBack'); return; }
       if (name === 'add-game') { addGame(); return; }
@@ -2149,12 +2298,14 @@
         else if (state.slide === 'draw') act('back-master');
         else if (state.slide === 'clip') act('clip-back');
         else if (state.slide === 'gameset') act('gameset-back');
+        else if (state.slide === 'gun') act('gun-back');
         else if (state.slide === 'award') act(state.awardGameId != null ? 'award-list' : 'award-back');
         return;
       }
       if (e.key === 'Escape') {
         if (state.slide === 'clip') { act('clip-back'); return; }
         if (state.slide === 'gameset') { act('gameset-back'); return; }
+        if (state.slide === 'gun') { act('gun-back'); return; }
         if (state.slide === 'award') { act(state.awardGameId != null ? 'award-list' : 'award-back'); return; }
         if (state.rankBack) { resumeRank(); return; }
         if (state.menu) { state.menu = false; render(); }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#ff8fb8" />
-  <title>潮汕旅行之旅 · 動作猜字</title>
+  <title>香港寬頻 x Achiever 再爆數 潮汕慶功之旅 · 動作猜字</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23e5483a'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='32' fill='white' font-family='sans-serif'%3E%E6%BD%AE%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
@@ -69,8 +69,24 @@
       gap: 12px;
       min-height: 48px;
     }
-    .brand { font-weight: 900; letter-spacing: .2em; color: var(--gold-2); }
-    .meta { font-weight: 800; color: var(--cream-dim); letter-spacing: .08em; }
+    .brand {
+      font-weight: 900;
+      letter-spacing: .04em;
+      color: var(--gold-2);
+      font-size: clamp(20px, 2vw, 28px);
+      line-height: 1.15;
+      max-width: min(640px, 46%);
+    }
+    .meta {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-weight: 800;
+      color: var(--cream-dim);
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
     .host { position: relative; }
     .hostbtn, .ghost, .menu button {
       border: 1px solid rgba(255, 79, 147, .45);
@@ -107,6 +123,7 @@
     h1 { font-size: clamp(64px, 9vw, 132px); line-height: .95; letter-spacing: .08em; font-weight: 900; }
     h2 { font-size: clamp(32px, 4vw, 52px); letter-spacing: .06em; font-weight: 900; }
     .eyebrow { letter-spacing: .42em; font-weight: 800; color: var(--gold); font-size: 15px; }
+    .eyebrow.event { letter-spacing: .08em; font-size: clamp(18px, 2vw, 26px); }
     .lede { margin-top: 8px; font-size: clamp(20px, 2.4vw, 32px); color: var(--cream-dim); font-weight: 700; }
     .hero { display: flex; align-items: center; justify-content: center; gap: 36px; }
     .seal {
@@ -1337,7 +1354,7 @@
         const usedText = used == null ? '未計時' : fmt(used * 1000);
         return r.rank + '. ' + (r.g.name || '未命名') + '  ' + r.score + '分（對' + c.correct + ' 錯' + c.wrong + ' 跳過' + c.skip + ' 用時' + usedText + '）';
       });
-      const text = '潮汕旅行之旅 · 動作猜字\n' + lines.join('\n');
+      const text = '香港寬頻 x Achiever 再爆數 潮汕慶功之旅 · 動作猜字\n' + lines.join('\n');
       const done = () => toast('已複製成績');
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text));
@@ -1404,7 +1421,7 @@
       '</div>';
     }
     function topbarHtml() {
-      return '<header class="topbar"><div class="brand">潮汕旅行之旅</div><div class="meta">' +
+      return '<header class="topbar"><div class="brand">香港寬頻 x Achiever 再爆數<br>潮汕慶功之旅</div><div class="meta">' +
         esc(topMeta()) + '</div><div class="host"><button type="button" class="hostbtn" data-act="menu" aria-expanded="' +
         (state.menu ? 'true' : 'false') + '">主持</button>' + (state.menu ? menuHtml() : '') + '</div></header>';
     }
@@ -1419,7 +1436,7 @@
         '八組打完按分數排名。同題數就睇邊組更快。'
       ];
       const names = '<ul class="namepreview">' + state.groups.map((g) => '<li>' + esc(g.name || ('第' + (g.id + 1) + '組')) + '</li>').join('') + '</ul>';
-      return '<section class="slide scroll rules"><p class="eyebrow">潮汕旅行之旅</p><h2>先睇點玩</h2>' +
+      return '<section class="slide scroll rules"><p class="eyebrow event">香港寬頻 x Achiever 再爆數 潮汕慶功之旅</p><h2>先睇點玩</h2>' +
         '<p class="hint" style="text-align:center">組名已預先填好，睇完玩法就可以直接抽第一組。</p>' + names +
         '<ol class="rulelist">' +
         rules.map((t, i) => '<li><b>' + (i + 1) + '</b><span>' + t + '</span></li>').join('') +

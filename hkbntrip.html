@@ -453,7 +453,7 @@
     }
     tr.r1 .badge { background: var(--gold); color: #fff; }
     tr.playing td { box-shadow: inset 0 0 0 2px #ff8fb8; }
-    .namecell { text-align: left !important; }
+    .namecell { text-align: left !important; overflow: hidden; max-width: 280px; }
     .namecell input {
       width: 100%;
       background: transparent;
@@ -465,8 +465,6 @@
     }
     .namecell input:hover, .namecell input:focus { border-color: rgba(255, 79, 147, .7); }
     .namecell .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; color: var(--muted); font-size: 13px; font-weight: 700; padding-left: 6px; }
-    .namecell details[open] { flex: 1 1 100%; }
-    .namecell summary { display: inline; }
     .warn { color: #ffb089; }
     .stepper { display: inline-flex; align-items: center; gap: 4px; }
     .step {
@@ -491,14 +489,6 @@
     }
     .points { font-size: 26px; font-weight: 900; color: var(--gold-2); }
     .timelabel { min-width: 52px; display: inline-block; font-size: 18px; }
-    .logrow td { text-align: left !important; background: rgba(255, 255, 255, .55); }
-    .log { margin: 8px 0 0; padding-left: 18px; }
-    .log li { display: flex; gap: 10px; align-items: center; padding: 3px 0; font-weight: 700; }
-    .log .none { color: var(--muted); }
-    .log .correct { color: #148a4e; }
-    .log .wrong { color: #d4274a; }
-    .log .skip { color: #b86a00; }
-    summary { cursor: pointer; color: var(--cream-dim); font-weight: 800; }
     .rankactions { width: min(1080px, 100%); margin: 14px auto 8px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
     .modal-back {
       position: fixed;
@@ -1616,36 +1606,21 @@
         const g = r.g;
         const c = shownCounts(g);
         const sum = c.correct + c.wrong + c.skip;
-        const playAt = state.order.indexOf(idx);
-        const orderLabel = playAt >= 0 ? '第 ' + (playAt + 1) + ' 個出場' : '';
-        const answered = (g.marks || []).filter(Boolean).length;
-        const note = [
-          orderLabel,
-          g.words.length ? ('答咗 ' + answered + ' 題') : '未有題目',
-          (state.rankBack && state.rankBack.slide === 'play' && state.order[state.turn] === g.id) ? '玩緊' : '',
-          g.manual ? '已手動改分' : '',
-          g.timeOverrideSec != null ? '已改用時' : '',
-          sum > 10 ? '對＋錯＋跳過多過 10' : ''
-        ].filter(Boolean).join(' · ');
         const used = usedSecOf(g);
         const usedLabel = used == null ? '—' : fmt(used * 1000);
         const timeStep = '<div class="stepper"><button type="button" class="step" data-act="step-time" data-id="' + g.id +
           '" data-dir="-5" aria-label="減少用時">−</button><b class="timelabel">' + usedLabel + '</b><button type="button" class="step" data-act="step-time" data-id="' + g.id +
           '" data-dir="5" aria-label="增加用時">+</button></div>';
-        const log = g.words.length ? '<details><summary>睇題目紀錄</summary><ol class="log">' + g.words.map((w, i) => {
-          const m = g.marks[i];
-          const label = m === 'correct' ? '對' : m === 'wrong' ? '錯' : m === 'skip' ? '跳過' : '未答';
-          return '<li><i class="cat ' + catClass(w.cat) + '">' + esc(w.cat) + '</i><span>' + esc(w.text) + '</span><b class="' + (m || 'none') + '">' + label + '</b></li>';
-        }).join('') + '</ol></details>' : '';
         const stepper = (field) => '<div class="stepper"><button type="button" class="step" data-act="step" data-id="' + g.id +
           '" data-field="' + field + '" data-dir="-1" aria-label="減少">−</button><input type="number" min="0" max="10" step="1" data-field="' +
           field + '" data-id="' + g.id + '" value="' + c[field] + '" /><button type="button" class="step" data-act="step" data-id="' + g.id +
           '" data-field="' + field + '" data-dir="1" aria-label="增加">+</button></div>';
-        const restore = (g.manual || g.timeOverrideSec != null) ? '<button type="button" class="texty" data-act="clear-manual" data-id="' + g.id + '">還原遊戲紀錄</button>' : '';
+        const restore = (g.manual || g.timeOverrideSec != null) ? '<button type="button" class="texty" data-act="clear-manual" data-id="' + g.id + '">還原</button>' : '';
         const playing = state.rankBack && state.rankBack.slide === 'play' && state.order[state.turn] === g.id;
         return '<tr class="r' + r.rank + (playing ? ' playing' : '') + '"><td><span class="badge">' + rankLabel(r.rank) + '</span></td><td class="namecell">' +
           '<input data-act="rank-name" data-id="' + g.id + '" value="' + esc(g.name) + '" maxlength="14" autocomplete="off" spellcheck="false" />' +
-          '<div class="meta ' + (sum > 10 ? 'warn' : '') + '"><span>' + esc(note) + '</span>' + restore + log + '</div></td><td>' +
+          (restore || sum > 10 ? '<div class="meta ' + (sum > 10 ? 'warn' : '') + '">' + restore + (sum > 10 ? '<span>對＋錯＋跳過多過 10</span>' : '') + '</div>' : '') +
+          '</td><td>' +
           stepper('correct') + '</td><td>' + stepper('wrong') + '</td><td>' + stepper('skip') + '</td><td>' + timeStep +
           '</td><td class="points">' + r.score + '</td></tr>';
       }).join('');

@@ -589,8 +589,42 @@
       .namecell .meta { font-size: 12px; }
       .rankactions { margin-top: 6px; }
     }
+    .hurrybar { display: none; margin-top: 8px; }
+    body.hurry .hurrybar { display: block; }
+    .lamps { display: flex; justify-content: center; gap: 14px; margin-bottom: 6px; }
+    .lamps i {
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #ff2d4a;
+      box-shadow: 0 0 12px #ff2d4a;
+      animation: lamp .36s steps(1) infinite;
+    }
+    .lamps i:nth-child(even) { background: #ffe14a; box-shadow: 0 0 12px #ffe14a; animation-delay: .18s; }
+    .marquee {
+      overflow: hidden;
+      background: #ff2d4a;
+      color: #fff;
+      border-radius: 999px;
+      box-shadow: 0 0 0 3px #ffe14a;
+    }
+    .marquee-track { display: flex; width: max-content; animation: marquee 7s linear infinite; }
+    .marquee-track span {
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 900;
+      letter-spacing: .16em;
+      line-height: 1.35;
+      padding-right: 1.2em;
+      white-space: nowrap;
+    }
+    body.hurry #stage { animation: lampflash .42s steps(2, end) infinite; }
+    @keyframes lamp { 50% { opacity: .15; } }
+    @keyframes lampflash {
+      0% { box-shadow: inset 0 0 0 7px #fff, inset 0 0 0 16px #ff2d4a, 0 0 32px rgba(255, 45, 74, .55); }
+      50% { box-shadow: inset 0 0 0 7px #fff, inset 0 0 0 16px #ffe14a, 0 0 32px rgba(255, 225, 74, .65); }
+    }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
     @media (prefers-reduced-motion: reduce) {
-      .prompt, .count-num, .clock.danger, .stamp.time, .floaty, .starbit, #fx.flash::before { animation: none; }
+      .prompt, .count-num, .clock.danger, .stamp.time, .floaty, .starbit, #fx.flash::before,
+      .lamps i, .marquee-track, body.hurry #stage { animation: none; }
     }
   </style>
 </head>
@@ -720,6 +754,7 @@
         dealt: false,
         spares: { star: [], app: [], movie: [] },
         deadline: 0,
+        questionAt: 0,
         running: false,
         sound: true,
         reason: '',
@@ -1097,6 +1132,7 @@
       state.running = true;
       state.reason = '';
       state.deadline = Date.now() + ROUND_MS;
+      state.questionAt = Date.now();
       state.lastSec = Math.ceil(ROUND_MS / 1000);
       state.menu = false;
       state.modal = null;
@@ -1137,6 +1173,7 @@
       }
       if (fill) fill.style.width = ((left / ROUND_MS) * 100) + '%';
       if (bar) bar.classList.toggle('danger', danger);
+      document.body.classList.toggle('hurry', state.slide === 'play' && state.running && state.questionAt && Date.now() - state.questionAt >= 30000);
     }
     function finishTurn(reason) {
       if (state.slide === 'timesup' && state.reason === reason) return;
@@ -1182,6 +1219,7 @@
         finishTurn('clear');
         return;
       }
+      state.questionAt = Date.now();
       render();
       paintTime(Math.max(0, state.deadline - Date.now()));
     }
@@ -1194,6 +1232,7 @@
       g.cursor -= 1;
       g.marks[g.cursor] = null;
       if (g.gains) g.gains[g.cursor] = null;
+      state.questionAt = Date.now();
       if (resume) {
         state.reason = '';
         state.slide = 'play';
@@ -1222,6 +1261,7 @@
       });
       if (!next) return;
       g.words[g.cursor] = next;
+      state.questionAt = Date.now();
       render();
       paintTime(Math.max(0, state.deadline - Date.now()));
     }
@@ -1248,6 +1288,7 @@
           slide: state.slide,
           running: !!state.running,
           leftMs: state.running ? Math.max(0, state.deadline - Date.now()) : Math.max(0, state.leftAtEnd || 0),
+          questionMs: state.questionAt ? Date.now() - state.questionAt : 0,
           count: state.count
         };
       }
@@ -1271,7 +1312,8 @@
       state.masterBack = {
         slide: state.slide,
         running: !!state.running,
-        leftMs: state.running ? Math.max(0, state.deadline - Date.now()) : 0
+        leftMs: state.running ? Math.max(0, state.deadline - Date.now()) : 0,
+        questionMs: state.questionAt ? Date.now() - state.questionAt : 0
       };
       stopLoops();
       state.running = false;
@@ -1289,6 +1331,7 @@
       if (state.slide === 'play' && back && back.running) {
         state.running = true;
         state.deadline = Date.now() + Math.max(0, back.leftMs || 0);
+        state.questionAt = Date.now() - Math.max(0, back.questionMs || 0);
         state.lastSec = Math.ceil(Math.max(0, back.leftMs || 0) / 1000);
         render();
         if (state.deadline <= Date.now()) finishTurn('time');
@@ -1308,6 +1351,7 @@
       if (state.slide === 'play' && back.running) {
         state.running = true;
         state.deadline = Date.now() + Math.max(0, back.leftMs || 0);
+        state.questionAt = Date.now() - Math.max(0, back.questionMs || 0);
         state.lastSec = Math.ceil(Math.max(0, back.leftMs || 0) / 1000);
         render();
         if (state.deadline <= Date.now()) finishTurn('time');
@@ -1549,7 +1593,10 @@
       return '<section class="slide play"><div id="timebar" class="timebar"><span id="timefill"></span></div>' +
         '<div class="timerow"><div><div id="clock" class="clock">3:00</div><div class="q">第 ' + (g.cursor + 1) + ' / 10 題</div></div>' +
         '<div class="nowplaying">' + esc(g.name) + '</div><div class="pts"><strong id="pts">' + live + '</strong><span>對</span></div></div>' +
-        '<div class="dots">' + dots + '</div><div class="subtitle"><div class="cat ' + catClass(word.cat) + '">' + esc(word.cat) +
+        '<div class="dots">' + dots + '</div><div class="hurrybar"><div class="lamps" aria-hidden="true">' +
+        '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>' +
+        '<div class="marquee" role="status"><div class="marquee-track"><span>HURRY UP HURRY UP</span><span>HURRY UP HURRY UP</span><span>HURRY UP HURRY UP</span><span>HURRY UP HURRY UP</span></div></div></div>' +
+        '<div class="subtitle"><div class="cat ' + catClass(word.cat) + '">' + esc(word.cat) +
         '</div><div id="prompt" class="prompt ' + sizeClass(word.text) + '" data-word="' + esc(word.text) + '">' + esc(word.text) + '</div></div>' +
         lastMarkHtml(g) +
         '<div class="actions"><button type="button" class="ok" data-act="mark" data-mark="correct"><b>對</b><small>加時間分</small></button>' +
@@ -1660,6 +1707,7 @@
       stage.innerHTML = topbarHtml() + '<div id="view" class="view">' + viewHtml() + '</div>' +
         (state.modal ? modalHtml() : '') + (state.toast ? '<div class="toast">' + esc(state.toast) + '</div>' : '');
       document.body.dataset.slide = state.slide;
+      if (state.slide !== 'play') document.body.classList.remove('hurry');
       if (state.slide === 'play') paintTime(Math.max(0, state.deadline - Date.now()));
       save();
     }
@@ -1812,6 +1860,7 @@
       state.toast = '';
       render();
       if (state.slide === 'play' && state.running) {
+        if (!state.questionAt) state.questionAt = Date.now();
         if (Date.now() >= state.deadline) finishTurn('time');
         else tick();
       }

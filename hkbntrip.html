@@ -1465,7 +1465,7 @@
     function coverHtml() { return rulesHtml(); }
     function rulesHtml() {
       const rules = [
-        '兩位做動作，另外三位。',
+        '二位組員負責去表達，兩位組員去估文字意思。',
         '可以用英文解釋，或者做動作。唔可以講任何中文，亦唔好指住件實物。',
         '每組 3 分鐘、10 個字。跳過會去下一題，唔返轉頭。',
         '答對一題得 1000 分，再加答中嗰刻嘅剩餘秒數。愈快愈高分。',
@@ -1516,8 +1516,8 @@
       if (!g) return '<section class="slide center">未有組別</section>';
       const cooling = Date.now() - (state.readyAt || 0) < 450;
       return '<section class="slide ready"><div class="ready-main"><p class="eyebrow">請準備</p><h2 class="gname">' + esc(g.name) +
-        '</h2><p class="subhead">兩位同學望住螢幕。可以用英文解釋，或者做動作</p><p class="subhead">唔可以講任何中文，亦唔好指住件實物</p>' +
-        '<p class="subhead">另外三位估，唔好望螢幕</p>' +
+        '</h2><p class="subhead">二位組員望住螢幕，負責表達。可以用英文，或者做動作</p><p class="subhead">唔可以講任何中文，亦唔好指住件實物</p>' +
+        '<p class="subhead">兩位組員估文字意思，唔好望螢幕</p>' +
         '<p class="lede">3:00 · 10 個字</p><div class="row"><button type="button" class="primary xl" data-act="start"' +
         (cooling ? ' disabled' : '') + '>開始</button></div>' +
         '<button type="button" class="texty" data-act="ask-skip">呢組唔玩，跳過</button></div>' + stripHtml() + '</section>';

@@ -76,11 +76,10 @@
     }
     .hero h1.badge {
       container-type: inline-size;
-      background: #050505;
-      color: #fff;
-      border: 1.5cqw solid #ee1c24;
-      border-radius: 4.2cqw;
-      padding: 3.2cqw 3.6cqw 2.6cqw;
+      background: transparent;
+      color: var(--ink);
+      border: 0;
+      padding: 0;
       margin: 0 0 16px;
       text-align: center;
       font-family: "Noto Sans HK", "Noto Sans TC", sans-serif;
@@ -88,8 +87,6 @@
       font-size: 16px;
       line-height: 1;
       letter-spacing: 0;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
     }
     .badge-top {
       display: flex;
@@ -101,18 +98,10 @@
     .badge-hk {
       font-size: 6.6cqw;
       line-height: 1;
-      color: #fff;
-      -webkit-text-stroke: 0.07em #ee1c24;
-      paint-order: stroke fill;
+      color: var(--ink);
     }
     .badge-x {
-      display: inline-grid;
-      place-items: center;
-      width: 8.6cqw;
-      height: 8.6cqw;
-      border-radius: 1.6cqw;
-      background: #ee1c24;
-      color: #fff;
+      color: var(--ink);
       font-family: Impact, "Arial Black", sans-serif;
       font-size: 7.4cqw;
       line-height: 1;
@@ -122,10 +111,8 @@
       font-size: 9.2cqw;
       line-height: 0.8;
       letter-spacing: 0.01em;
-      color: #fff;
+      color: var(--ink);
       transform: skewX(-10deg);
-      -webkit-text-stroke: 0.05em #ee1c24;
-      paint-order: stroke fill;
     }
     .badge-zh {
       display: block;
@@ -133,18 +120,8 @@
       line-height: 1.02;
       letter-spacing: -0.05em;
       color: #fff;
-    }
-    .badge-date {
-      display: inline-block;
-      margin-top: 1.6cqw;
-      padding: 0.7cqw 2.6cqw 0.8cqw;
-      border: 0.4cqw solid #ee1c24;
-      border-radius: 1.4cqw;
-      font-family: Anton, Impact, sans-serif;
-      font-size: 3.3cqw;
-      letter-spacing: 0.16em;
-      line-height: 1;
-      color: #fff;
+      -webkit-text-stroke: 0.045em #111;
+      paint-order: stroke fill;
     }
     .hero .jp { font-size: 18px; letter-spacing: .28em; margin-top: 14px; }
     .hero .tagline { font-size: 18px; margin-top: 22px; max-width: 28em; }
@@ -404,11 +381,9 @@
           <span class="badge-top"><span class="badge-hk">香港寬頻</span><span class="badge-x">×</span><span class="badge-en">Achiever</span></span>
           <span class="badge-zh">爆數潮汕</span>
           <span class="badge-zh">慶功之旅</span>
-          <span class="badge-date">11–13 DEC</span>
         </h1>
         <p class="jp">汕頭 · 南澳 · 潮州</p>
         <p class="tagline">三天兩晚，高鐵來回。老城騎樓、海島沙灘，同埋一座可以慢慢行的古城。</p>
-        <div class="dates"><strong>11 — 13 DEC</strong><span>星期五至星期日</span></div>
         <span class="hero-stamp">高鐵二等座</span>
       </div>
       <figure>
@@ -904,7 +879,7 @@
     </details>
 
     <footer class="footer">
-      <span>香港寬頻 x Achiever 爆數潮汕慶功之旅 · 11–13 DEC 2026</span>
+      <span>香港寬頻 x Achiever 爆數潮汕慶功之旅</span>
       <a href="#top">返回頁首 ↑</a>
     </footer>
   </div>

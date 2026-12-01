@@ -138,8 +138,12 @@
       margin-bottom: 6px;
     }
     .flight-route { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .flight-route strong { font-family: var(--serif); font-size: 26px; font-weight: 600; }
-    .flight-route span { color: var(--muted); font-size: 13px; }
+    .flight-end { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .flight-end.arrive { text-align: right; align-items: flex-end; }
+    .flight-end strong { font-family: var(--serif); font-size: 26px; font-weight: 600; line-height: 1.1; }
+    .flight-end span { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; color: var(--ink); }
+    .flight-mid { text-align: center; color: var(--muted); font-size: 12px; }
+    .flight-mid b { display: block; color: var(--green); font-size: 16px; letter-spacing: .06em; font-weight: 800; }
     .flight p { font-size: 13px; margin: 6px 0 0; color: var(--muted); }
     .intro-note {
       border-left: 3px solid var(--rust);
@@ -343,9 +347,8 @@
 
     <section class="trip-summary" aria-label="團隊同住宿">
       <div>
-        <p class="summary-label">THE GROUP · 60–80</p>
-        <p>按 60 至 80 人計價。行程單寫「價格：元／人」，金額留空，本頁不補一個數。</p>
-        <p>廣州南往返汕頭，高鐵二等座。當地空調旅遊車，一人一座。每車一位粵語導遊。</p>
+        <p class="summary-label">THE GROUP · 80</p>
+        <p>去程 G5132 廣州東至汕頭，回程 G6323 潮汕至廣州，高鐵二等座。當地空調旅遊車，一人一座。每車一位粵語導遊。</p>
       </div>
       <div>
         <p class="summary-label">TWO NIGHTS · SHANTOU</p>
@@ -363,18 +366,26 @@
     <div class="flights" aria-label="交通">
       <article class="flight">
         <div class="flight-heading"><span>去程 · 12月11日</span><span>二等座</span></div>
-        <div class="flight-route"><strong>廣州南</strong><span>→</span><strong>汕頭</strong></div>
-        <p>班次同開車時間未印在行程單。指定時間、地點集合後出發。</p>
+        <div class="flight-route">
+          <div class="flight-end"><strong>廣州東</strong><span>09:28</span></div>
+          <div class="flight-mid"><b>G5132</b><span>→</span></div>
+          <div class="flight-end arrive"><strong>汕頭</strong><span>11:37</span></div>
+        </div>
+        <p>09:28 廣州東開，11:37 到汕頭。到埗後午餐自理。</p>
       </article>
       <article class="flight">
         <div class="flight-heading"><span>回程 · 12月13日</span><span>二等座</span></div>
-        <div class="flight-route"><strong>汕頭</strong><span>→</span><strong>廣州南</strong></div>
-        <p>潮州行程完結後集中返回。回程班次同樣未列。</p>
+        <div class="flight-route">
+          <div class="flight-end"><strong>潮汕</strong><span>15:14</span></div>
+          <div class="flight-mid"><b>G6323</b><span>→</span></div>
+          <div class="flight-end arrive"><strong>廣州</strong><span>17:52</span></div>
+        </div>
+        <p>15:14 潮汕開，17:52 到廣州。古城行程要趕得及去潮汕站。</p>
       </article>
     </div>
 
     <div class="intro-note">
-      <p>行程單沒有鐘點。下面按單上的順序排，每一格是先後，不是已訂的集合時間。</p>
+      <p>高鐵時間見上面兩班。景點沒有印鐘點，下面按順序排，不是已訂的集合時間。</p>
       <p>團隊餐是 2 早餐加 1 頓正餐。正餐是第一晚晚宴，按 100 元一位、10 人一圍。早餐是酒店送的，不用不退。第一天午餐、鎮邦小吃、第三晚古城小吃，都是自理。</p>
     </div>
 
@@ -417,20 +428,23 @@
           <p class="meal-stay"><b>餐</b>　晚　　<b>住</b>　汕頭</p>
         </div>
       </header>
-      <div class="route"><span>今日路線</span><p>指定地點集合 → 廣州南至汕頭 → 午餐自理 → 小公園、郵政總局、陶芳酒樓 → 晚宴 → 酒店</p></div>
+      <div class="route"><span>今日路線</span><p>G5132 廣州東 09:28 → 汕頭 11:37 → 午餐自理 → 小公園、郵政總局、陶芳酒樓 → 晚宴 → 酒店</p></div>
       <p class="overview">到汕頭先解決午餐，再進行老城。小公園是扇形散開的騎樓街區，安平路、升平路、國平路圍着中心，再加上「四永一升平」。單上亦提到東面舊鹽埕頭、北面紅亭、南面汕頭港，合成一片 1930 年代的商業同住宅區。</p>
 
       <article class="time-slot">
         <div class="time-copy">
-          <p class="time-when"><b>出發</b><span>高鐵</span></p>
-          <h4>指定時間地點集合，前往汕頭</h4>
-          <p>廣州南到汕頭，高鐵二等座，來回都包含。單上沒有車次。到埗後午餐自理，預留自己的午餐時間同預算。</p>
-          <div class="time-links"><a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E5%B7%9E%E5%8D%97%E7%AB%99" rel="noopener noreferrer">廣州南站</a></div>
+          <p class="time-when"><b>09:28</b><span>G5132</span></p>
+          <h4>廣州東開往汕頭</h4>
+          <p>G5132，09:28 廣州東開，11:37 到汕頭，二等座。集合時間以導遊通知為準，要趕得及上車。到埗後午餐自理。</p>
+          <div class="time-links">
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E5%B7%9E%E4%B8%9C%E7%AB%99" rel="noopener noreferrer">廣州東站</a>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=%E6%B1%95%E5%A4%B4%E7%AB%99" rel="noopener noreferrer">汕頭站</a>
+          </div>
         </div>
         <dl class="time-facts">
-          <div><dt>交通</dt><dd>高鐵二等座</dd></div>
+          <div><dt>車次</dt><dd>G5132</dd></div>
+          <div><dt>時間</dt><dd>09:28–11:37</dd></div>
           <div><dt>午餐</dt><dd>自理</dd></div>
-          <div><dt>集合</dt><dd>時間地點待通知</dd></div>
         </dl>
       </article>
 
@@ -603,12 +617,12 @@
         <div>
           <p class="eyebrow">2026-12-13 · 星期日</p>
           <h2>潮州古城，返回廣州</h2>
-          <p class="day-theme">古城電瓶車、城牆同廣濟橋外觀、開元寺、牌坊街。晚上自由小吃，然後返程。</p>
+          <p class="day-theme">古城電瓶車、城牆同廣濟橋外觀、開元寺、牌坊街。15:14 潮汕站返廣州。</p>
           <p class="meal-stay"><b>餐</b>　早　　<b>住</b>　溫馨的家</p>
         </div>
       </header>
-      <div class="route"><span>今日路線</span><p>酒店早餐 → 潮州古城 → 濱江長廊、城牆、廣濟橋外觀 → 開元寺 → 牌坊街 → 自由小吃 → 返廣州</p></div>
-      <p class="overview">早餐後退房去潮州。古城段包含往返電瓶車。廣濟橋只看外觀，不含上橋。晚上在古城自己找小吃，然後全集中返廣州，不再入住。</p>
+      <div class="route"><span>今日路線</span><p>酒店早餐 → 潮州古城 → 濱江長廊、城牆、廣濟橋外觀 → 開元寺 → 牌坊街 → G6323 潮汕 15:14 → 廣州 17:52</p></div>
+      <p class="overview">早餐後退房去潮州。古城段包含往返電瓶車。廣濟橋只看外觀，不含上橋。回程 G6323，15:14 由潮汕站開，17:52 到廣州。小吃要在上車前解決。</p>
 
       <article class="time-slot">
         <div class="time-copy">
@@ -671,15 +685,18 @@
 
       <article class="time-slot">
         <div class="time-copy">
-          <p class="time-when"><b>晚上</b><span>自費</span></p>
-          <h4>古城小吃，然後返廣州</h4>
-          <p>自由活動找潮州小吃，自費。行程單提到全市口味約 230 種，例子有鴨母捻、潮州春卷、腐乳餅、牛肉丸、腸粉。試完集中返回，結束行程，當日不住酒店。</p>
-          <p>小吃檔口自己選。單上提醒街邊無牌小販容易吃壞肚子，影響返程。</p>
+          <p class="time-when"><b>15:14</b><span>G6323</span></p>
+          <h4>潮汕站返回廣州</h4>
+          <p>G6323，15:14 潮汕開，17:52 到廣州，二等座。上車前如有時間，可在古城自己找小吃，自費。行程單提到鴨母捻、潮州春卷、腐乳餅、牛肉丸、腸粉。街邊無牌小販容易吃壞肚子。當日不住酒店。</p>
+          <div class="time-links">
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=%E6%BD%AE%E6%B1%95%E7%AB%99" rel="noopener noreferrer">潮汕站</a>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=%E5%B9%BF%E5%B7%9E%E7%AB%99" rel="noopener noreferrer">廣州站</a>
+          </div>
         </div>
         <dl class="time-facts">
-          <div><dt>早餐</dt><dd>酒店，已含</dd></div>
-          <div><dt>晚餐</dt><dd>自費，自由活動</dd></div>
-          <div><dt>之後</dt><dd>集中返廣州</dd></div>
+          <div><dt>車次</dt><dd>G6323</dd></div>
+          <div><dt>時間</dt><dd>15:14–17:52</dd></div>
+          <div><dt>晚餐</dt><dd>自費，上車前</dd></div>
         </dl>
       </article>
 
@@ -688,18 +705,18 @@
         <ul>
           <li>自己放棄景點或住宿，沒有退費，也不會補看。</li>
           <li>保管門票同房卡。離店前退房卡按金，房內收費用品用了要自己付。</li>
-          <li>返程高鐵班次未印。集中時間以當天導遊為準，不要自己先走。</li>
+          <li>回程 G6323，15:14 潮汕開。跟導遊去潮汕站，不要自己先走。</li>
         </ul>
       </div>
     </section>
 
     <section class="end-section" id="standards">
       <h2>接待標準</h2>
-      <p class="lede">12 月 11 至 13 日出發，按 60 至 80 人核算。下面七項是行程單的服務標準。</p>
+      <p class="lede">12 月 11 至 13 日出發，80 人團。下面七項是行程單的服務標準。</p>
       <div class="practical-grid">
         <article>
           <h3>交通</h3>
-          <p>廣州南至汕頭，來回高鐵二等座。當地空調旅遊車，保證一人一座。</p>
+          <p>去程 G5132，12月11日 09:28 廣州東至 11:37 汕頭。回程 G6323，12月13日 15:14 潮汕至 17:52 廣州。二等座。當地空調旅遊車，保證一人一座。</p>
         </article>
         <article>
           <h3>住宿</h3>
@@ -777,7 +794,7 @@
         <li>
           <label>
             <input id="ck-train" type="checkbox" />
-            <span><strong>高鐵來回座位</strong><span>廣州南至汕頭，二等座。車次待通知後再存進電話。</span></span>
+            <span><strong>高鐵來回座位</strong><span>去程 G5132 廣州東 09:28，回程 G6323 潮汕 15:14。二等座。</span></span>
           </label>
         </li>
         <li>
@@ -829,7 +846,7 @@
       <summary>這頁怎樣跟行程單</summary>
       <ul>
         <li>內容來自《12月11–13日【網紅潮汕】高鐵 3天2晚》行程單。單上沒有年份，這頁按 2026 年 12 月 11 至 13 日排，該周末是星期五至星期日。</li>
-        <li>單上沒有鐘點、車次、晚宴店名、實收款項。這些位置留空，沒有用估計時間填上。</li>
+        <li>去程 G5132 廣州東 09:28–汕頭 11:37，回程 G6323 潮汕 15:14–廣州 17:52。景點仍然沒有鐘點，晚宴店名未印。</li>
         <li>原件另有兩行「餐：晚　住：陽朔」，以及購物提示裡的南溪山、侗寨。它們對不上汕頭、南澳、潮州這三天，所以沒有排進行程。</li>
         <li>南澳大橋的長度、青澳灣 2,400 米、牌坊 22 座、晚餐 100 元，都是照單抄。大橋「全省最長」、風車山「亞洲最大」、牌坊街「全國最大」只轉述行程單，沒有另作核實。</li>
         <li>照片來自 Wikimedia Commons，拍攝年份見各說明，不是這次出發當日。永平路那張不是陶芳酒樓；下西平路那張不是牌坊街。</li>

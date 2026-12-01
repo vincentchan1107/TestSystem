@@ -436,6 +436,7 @@
       font-size: 20px;
     }
     tr.r1 .badge { background: var(--gold); color: #fff; }
+    tr.playing td { box-shadow: inset 0 0 0 2px #ff8fb8; }
     .namecell { text-align: left !important; }
     .namecell input {
       width: 100%;
@@ -709,6 +710,7 @@
         revealed: false,
         count: 3,
         rankOrder: [],
+        rankBack: null,
         lastSec: 999,
         readyAt: 0,
         leftAtEnd: 0
@@ -787,8 +789,12 @@
     function usedSecOf(g) {
       if (!g) return null;
       if (g.timeOverrideSec != null) return clampUsedSec(g.timeOverrideSec);
-      if (g.usedMs == null) return null;
-      return clampUsedSec(Math.round(g.usedMs / 1000));
+      if (g.usedMs != null) return clampUsedSec(Math.round(g.usedMs / 1000));
+      const back = state.rankBack;
+      if (back && back.slide === 'play' && state.order[state.turn] === g.id) {
+        return clampUsedSec(Math.round((ROUND_MS - (back.leftMs || 0)) / 1000));
+      }
+      return null;
     }
     function recordedGains(g) {
       const gains = [];
@@ -1210,10 +1216,55 @@
     function showRank() {
       stopLoops();
       state.running = false;
+      state.rankBack = null;
       state.slide = 'rank';
       state.menu = false;
       state.modal = null;
       state.rankOrder = scoreRows().map((r) => r.idx);
+      render();
+    }
+    function showLiveRank() {
+      if (!state.order.length || (state.slide === 'rank' && !state.rankBack)) return;
+      if (state.slide !== 'rank') {
+        state.rankBack = {
+          slide: state.slide,
+          running: !!state.running,
+          leftMs: state.running ? Math.max(0, state.deadline - Date.now()) : Math.max(0, state.leftAtEnd || 0),
+          count: state.count
+        };
+      }
+      stopLoops();
+      state.running = false;
+      state.slide = 'rank';
+      state.menu = false;
+      state.modal = null;
+      state.rankOrder = scoreRows().map((r) => r.idx);
+      render();
+    }
+    function backLabel() {
+      const slide = state.rankBack && state.rankBack.slide;
+      if (slide === 'play') return '返去繼續計時';
+      if (slide === 'timesup') return '返去呢組';
+      if (slide === 'ready' || slide === 'countdown') return '返去準備';
+      return '返去繼續';
+    }
+    function resumeRank() {
+      const back = state.rankBack;
+      if (!back) return;
+      state.rankBack = null;
+      state.menu = false;
+      state.modal = null;
+      state.slide = back.slide === 'countdown' ? 'ready' : back.slide;
+      if (state.slide === 'play' && back.running) {
+        state.running = true;
+        state.deadline = Date.now() + Math.max(0, back.leftMs || 0);
+        state.lastSec = Math.ceil(Math.max(0, back.leftMs || 0) / 1000);
+        render();
+        if (state.deadline <= Date.now()) finishTurn('time');
+        else tick();
+        return;
+      }
+      if (state.slide === 'ready') state.readyAt = Date.now() - 500;
       render();
     }
     function doSkip() {
@@ -1327,7 +1378,7 @@
       }).join('') + '</ol>';
     }
     function topMeta() {
-      if (state.slide === 'rank') return '排名表';
+      if (state.slide === 'rank') return state.rankBack ? '現時排名' : '排名表';
       if (['ready', 'countdown', 'play', 'timesup'].includes(state.slide) && state.order.length) {
         return '第 ' + (state.turn + 1) + ' / 8 組';
       }
@@ -1337,13 +1388,15 @@
       return '動作猜字';
     }
     function menuHtml() {
-      const endBtn = state.order.length && state.slide !== 'rank'
-        ? '<button type="button" data-act="ask-rank">結束並睇排名</button>' : '';
+      const inGame = state.order.length && state.slide !== 'rank';
+      const liveBtn = inGame ? '<button type="button" data-act="live-rank">現時排名</button>' : '';
+      const endBtn = inGame ? '<button type="button" data-act="ask-rank">結束並睇排名</button>' : '';
+      const backBtn = state.rankBack ? '<button type="button" data-act="resume-rank">返去繼續</button>' : '';
       return '<div class="menu" data-act="noop">' +
         '<button type="button" data-act="fullscreen">' + (document.fullscreenElement ? '離開全螢幕' : '全螢幕') + '</button>' +
         '<button type="button" data-act="mute">' + (state.sound ? '關閉音效' : '開啟音效') + '</button>' +
         '<p class="keys">快捷鍵：1 對 · 2 錯 · 3 跳過 · ⌫ 撤銷</p>' +
-        endBtn +
+        liveBtn + backBtn + endBtn +
         '<button type="button" data-act="ask-reset">重新由頭</button>' +
       '</div>';
     }
@@ -1483,6 +1536,7 @@
         const note = [
           orderLabel,
           g.words.length ? ('答咗 ' + answered + ' 題') : '未有題目',
+          (state.rankBack && state.rankBack.slide === 'play' && state.order[state.turn] === g.id) ? '玩緊' : '',
           g.manual ? '已手動改分' : '',
           g.timeOverrideSec != null ? '已改用時' : '',
           sum > 10 ? '對＋錯＋跳過多過 10' : ''
@@ -1502,17 +1556,27 @@
           field + '" data-id="' + g.id + '" value="' + c[field] + '" /><button type="button" class="step" data-act="step" data-id="' + g.id +
           '" data-field="' + field + '" data-dir="1" aria-label="增加">+</button></div>';
         const restore = (g.manual || g.timeOverrideSec != null) ? '<button type="button" class="texty" data-act="clear-manual" data-id="' + g.id + '">還原遊戲紀錄</button>' : '';
-        return '<tr class="r' + r.rank + '"><td><span class="badge">' + rankLabel(r.rank) + '</span></td><td class="namecell">' +
+        const playing = state.rankBack && state.rankBack.slide === 'play' && state.order[state.turn] === g.id;
+        return '<tr class="r' + r.rank + (playing ? ' playing' : '') + '"><td><span class="badge">' + rankLabel(r.rank) + '</span></td><td class="namecell">' +
           '<input data-act="rank-name" data-id="' + g.id + '" value="' + esc(g.name) + '" maxlength="14" autocomplete="off" spellcheck="false" />' +
           '<div class="meta ' + (sum > 10 ? 'warn' : '') + '"><span>' + esc(note) + '</span>' + restore + log + '</div></td><td>' +
           stepper('correct') + '</td><td>' + stepper('wrong') + '</td><td>' + stepper('skip') + '</td><td>' + timeStep +
           '</td><td class="points">' + r.score + '</td></tr>';
       }).join('');
-      return '<section class="slide scroll rank"><div class="rankhead"><div><h2>排名表</h2><p>分數 = 答對 × 1000 + 答中當時嘅剩餘秒數。同題數，愈快排愈前。用時每次加減 5 秒。</p></div></div>' +
+      const live = !!state.rankBack;
+      const blurb = live
+        ? (state.rankBack.slide === 'play'
+          ? '計時暫停咗。呢度係打到而家嘅名次，未玩完嘅組都會計入已答中嘅題。'
+          : '呢度係打到而家嘅名次，遊戲未結束。')
+        : '分數 = 答對 × 1000 + 答中當時嘅剩餘秒數。同題數，愈快排愈前。用時每次加減 5 秒。';
+      return '<section class="slide scroll rank"><div class="rankhead"><div><h2>' + (live ? '現時排名' : '排名表') + '</h2><p>' + blurb + '</p></div></div>' +
         '<div class="champ" id="champ">' + esc(champPlain()) + '</div><div class="tablewrap"><table class="board"><thead><tr>' +
         '<th>名次</th><th class="name">組別</th><th>對</th><th>錯</th><th>跳過</th><th>用時</th><th>分數</th></tr></thead><tbody>' +
-        rows + '</tbody></table></div><div class="rankactions"><button type="button" class="ghost" data-act="copy">複製成績</button>' +
-        '<button type="button" class="ghost" data-act="ask-reset">重新由頭</button></div></section>';
+        rows + '</tbody></table></div><div class="rankactions">' +
+        (live ? '<button type="button" class="primary" data-act="resume-rank">' + esc(backLabel()) + '</button>' : '') +
+        '<button type="button" class="ghost" data-act="copy">複製成績</button>' +
+        (live ? '' : '<button type="button" class="ghost" data-act="ask-reset">重新由頭</button>') +
+        '</div></section>';
     }
     function modalHtml() {
       return '<div class="modal-back" data-act="modal-no"><div class="modal" data-act="noop"><p>' + esc(state.modal.text) +
@@ -1577,6 +1641,8 @@
         render();
         return;
       }
+      if (name === 'live-rank') { showLiveRank(); return; }
+      if (name === 'resume-rank') { resumeRank(); return; }
       if (name === 'ask-rank') {
         state.modal = { text: '結束遊戲並打開排名表？未玩完嘅組會計 0 分。', action: 'rank' };
         render();
@@ -1667,6 +1733,7 @@
         return;
       }
       if (e.key === 'Escape') {
+        if (state.rankBack) { resumeRank(); return; }
         if (state.menu) { state.menu = false; render(); }
         return;
       }

@@ -76,51 +76,40 @@
     }
     .hero h1.badge {
       container-type: inline-size;
-      background: transparent;
-      color: var(--ink);
-      border: 0;
-      padding: 0;
-      margin: 0 0 16px;
-      text-align: center;
+      margin: 0 0 12px;
+      text-align: left;
       font-family: "Noto Sans HK", "Noto Sans TC", sans-serif;
       font-weight: 900;
       font-size: 16px;
       line-height: 1;
       letter-spacing: 0;
+      color: var(--ink);
     }
     .badge-top {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 2cqw;
-      margin-bottom: 1.4cqw;
+      align-items: baseline;
+      gap: 0.35em;
+      margin-bottom: 1cqw;
     }
-    .badge-hk {
-      font-size: 6.6cqw;
-      line-height: 1;
-      color: var(--ink);
-    }
-    .badge-x {
-      color: var(--ink);
-      font-family: Impact, "Arial Black", sans-serif;
-      font-size: 7.4cqw;
+    .badge-hk, .badge-x {
+      font-size: 5.4cqw;
       line-height: 1;
     }
     .badge-en {
       font-family: Anton, Impact, sans-serif;
-      font-size: 9.2cqw;
-      line-height: 0.8;
+      font-size: 7.2cqw;
+      line-height: 0.85;
       letter-spacing: 0.01em;
-      color: var(--ink);
-      transform: skewX(-10deg);
+      transform: skewX(-8deg);
     }
     .badge-zh {
       display: block;
-      font-size: 18.6cqw;
-      line-height: 1.02;
-      letter-spacing: -0.05em;
+      width: fit-content;
+      font-size: 16.4cqw;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
       color: #fff;
-      -webkit-text-stroke: 0.045em #111;
+      -webkit-text-stroke: 0.085em #111;
       paint-order: stroke fill;
     }
     .hero .jp { font-size: 18px; letter-spacing: .28em; margin-top: 14px; }
@@ -329,24 +318,6 @@
     .practical-grid article { border-top: 1px solid var(--line); padding-top: 14px; }
     .practical-grid h3 { font-size: 19px; margin-bottom: 8px; }
     .practical-grid p, .practical-grid li { font-size: 14px; color: var(--muted); }
-    .checklist { list-style: none; padding: 0; margin: 0; }
-    .checklist li { padding: 14px 0; border-top: 1px solid var(--line); }
-    .checklist label { display: flex; gap: 12px; cursor: pointer; }
-    .checklist input { width: 18px; height: 18px; accent-color: var(--green); flex: none; margin-top: 4px; }
-    .checklist strong { display: block; font-size: 15px; }
-    .checklist label span span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .source-section { padding: 26px 0 10px; font-size: 13px; color: var(--muted); }
-    .source-section summary { font-family: var(--serif); font-size: 18px; color: var(--ink); cursor: pointer; }
-    .source-section ul { padding-left: 1.2em; }
-    .footer {
-      padding: 18px 0 36px;
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-    .footer a { text-decoration: none; }
     @media (max-width: 860px) {
       .container { padding: 0 18px; }
       .hero, .trip-summary, .flights, .feature-row, .practical-grid, .time-slot { grid-template-columns: 1fr; }
@@ -357,7 +328,6 @@
       .day-link { flex: none; }
       .time-photos img { height: 190px; }
       .route { align-items: flex-start; flex-direction: column; gap: 4px; }
-      .footer { flex-direction: column; }
     }
     @media print {
       .day-nav-wrap, .utility, .topline a { display: none; }
@@ -450,7 +420,6 @@
       <a class="day-link" href="#day-3">03 <span>潮州</span></a>
       <a class="day-link" href="#standards">標準</a>
       <a class="day-link" href="#notes">注意</a>
-      <a class="day-link" href="#check">清單</a>
       <button class="utility" type="button" id="print-btn">列印</button>
     </nav>
   </div>
@@ -811,78 +780,7 @@
         </article>
       </div>
     </section>
-
-    <section class="end-section" id="check">
-      <h2>行前清單</h2>
-      <p class="lede">勾選只存在這部瀏覽器，方便自己對單，不會送到任何伺服器。</p>
-      <ul class="checklist">
-        <li>
-          <label>
-            <input id="ck-train" type="checkbox" />
-            <span><strong>高鐵來回座位</strong><span>去程 G5132 廣州東 09:28，回程 G6323 潮汕 15:14。二等座。</span></span>
-          </label>
-        </li>
-        <li>
-          <label>
-            <input id="ck-id" type="checkbox" />
-            <span><strong>證件</strong><span>身份證。未成年帶戶口本。有老年證或其他優惠證就一併帶。</span></span>
-          </label>
-        </li>
-        <li>
-          <label>
-            <input id="ck-age" type="checkbox" />
-            <span><strong>60 歲或以上的文件</strong><span>按年齡準備同意書、緊急聯絡人、健康聲明。70 歲以上再看體檢報告同同行人。</span></span>
-          </label>
-        </li>
-        <li>
-          <label>
-            <input id="ck-room" type="checkbox" />
-            <span><strong>房間</strong><span>確認雙人房還是單人。房卡按金準備現金或該酒店收的方式。</span></span>
-          </label>
-        </li>
-        <li>
-          <label>
-            <input id="ck-cash" type="checkbox" />
-            <span><strong>自理餐預算</strong><span>第一天午餐、鎮邦小吃、第三晚潮州小吃。團隊只含 2 早 1 晚。</span></span>
-          </label>
-        </li>
-        <li>
-          <label>
-            <input id="ck-beach" type="checkbox" />
-            <span><strong>南澳當日用品</strong><span>薄外套。青澳灣可以散步觀景，天氣可能比較凍，不建議下水。</span></span>
-          </label>
-        </li>
-        <li>
-          <label>
-            <input id="ck-med" type="checkbox" />
-            <span><strong>常用藥</strong><span>腸胃藥同個人藥物。街邊小吃量力而為。</span></span>
-          </label>
-        </li>
-        <li>
-          <label>
-            <input id="ck-shop" type="checkbox" />
-            <span><strong>不進非指定商店</strong><span>景區內商店、公路旁店舖都不是行程內購物站。要買自己負責質量。</span></span>
-          </label>
-        </li>
-      </ul>
-    </section>
-
-    <details class="source-section">
-      <summary>這頁怎樣跟行程單</summary>
-      <ul>
-        <li>內容來自《12月11–13日【網紅潮汕】高鐵 3天2晚》行程單。單上沒有年份，這頁按 2026 年 12 月 11 至 13 日排，該周末是星期五至星期日。</li>
-        <li>去程 G5132 廣州東 09:28–汕頭 11:37，回程 G6323 潮汕 15:14–廣州南 17:52。兩晚住汕頭 DIOTEL 潮酒店。第一晚是校園派對晚宴。</li>
-        <li>原件另有兩行「餐：晚　住：陽朔」，以及購物提示裡的南溪山、侗寨。它們對不上汕頭、南澳、潮州這三天，所以沒有排進行程。</li>
-        <li>南澳大橋的長度、青澳灣 2,400 米、牌坊 22 座，都是照單抄。</li>
-        <li>照片來自 Wikimedia Commons，拍攝年份見各說明，不是這次出發當日。永平路那張不是陶芳酒樓；下西平路那張不是牌坊街。</li>
-      </ul>
-    </details>
-
-    <footer class="footer">
-      <span>香港寬頻 x Achiever 爆數潮汕慶功之旅</span>
-      <a href="#top">返回頁首 ↑</a>
-    </footer>
-  </div>
+  </main>
 
   <script>
     (function () {
@@ -903,19 +801,6 @@
       }
 
       document.getElementById("print-btn").addEventListener("click", function () { window.print(); });
-
-      var boxes = Array.prototype.slice.call(document.querySelectorAll(".checklist input"));
-      var key = "cstrip-checklist-v1";
-      var saved = {};
-      try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) { saved = {}; }
-      boxes.forEach(function (box) {
-        box.checked = !!saved[box.id];
-        box.addEventListener("change", function () {
-          var next = {};
-          boxes.forEach(function (item) { if (item.checked) next[item.id] = 1; });
-          try { localStorage.setItem(key, JSON.stringify(next)); } catch (e) {}
-        });
-      });
 
       mark();
       window.addEventListener("scroll", mark, { passive: true });

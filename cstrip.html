@@ -8,7 +8,7 @@
   <title>香港寬頻 x Achiever 爆數潮汕慶功之旅</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+HK:wght@900&display=swap" rel="stylesheet" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23234c3b'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-size='28' fill='%23f6f3eb' font-family='Georgia,serif'%3E%E6%BD%AE%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
@@ -74,77 +74,77 @@
       color: var(--rust);
       margin-bottom: 12px;
     }
-    .hero h1 {
-      font-family: var(--serif);
-      font-size: clamp(34px, 4.4vw, 56px);
-      font-weight: 500;
-      letter-spacing: 0;
-      line-height: 1.2;
-    }
-    .poster {
-      background: #0b0b0b;
+    .hero h1.badge {
+      container-type: inline-size;
+      background: #050505;
       color: #fff;
-      border-radius: 22px;
-      padding: 22px 20px 16px;
-      margin: 4px 0 18px;
+      border: 1.5cqw solid #ee1c24;
+      border-radius: 4.2cqw;
+      padding: 3.2cqw 3.6cqw 2.6cqw;
+      margin: 0 0 16px;
+      text-align: center;
+      font-family: "Noto Sans HK", "Noto Sans TC", sans-serif;
+      font-weight: 900;
+      font-size: 16px;
+      line-height: 1;
+      letter-spacing: 0;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
-    .poster-badge {
-      display: inline-flex;
+    .badge-top {
+      display: flex;
       align-items: center;
-      gap: 8px;
-      max-width: 100%;
-      color: #fff;
-      font-family: var(--sans);
-      font-weight: 900;
-      font-size: clamp(14px, 1.6vw, 18px);
-      letter-spacing: .08em;
-      line-height: 1;
-      border: 3px solid #fff;
-      border-radius: 12px;
-      padding: 7px 12px 8px;
-      box-shadow: 0 0 0 3px #0b0b0b, 0 0 0 6px #fff;
+      justify-content: center;
+      gap: 2cqw;
+      margin-bottom: 1.4cqw;
     }
-    .poster-x {
+    .badge-hk {
+      font-size: 6.6cqw;
+      line-height: 1;
+      color: #fff;
+      -webkit-text-stroke: 0.07em #ee1c24;
+      paint-order: stroke fill;
+    }
+    .badge-x {
       display: inline-grid;
       place-items: center;
-      width: 1.25em;
-      height: 1.25em;
-      border-radius: 999px;
-      background: #fff;
-      color: #0b0b0b;
-      font-size: .82em;
-      letter-spacing: 0;
-    }
-    .poster-brush {
-      display: block;
-      position: relative;
-      margin: 18px 0 0;
-      padding-top: 8px;
-      color: #ff5c12;
-      font-family: "ZCOOL KuaiLe", "PingFang TC", cursive;
-      font-size: clamp(32px, 4.5vw, 54px);
-      font-weight: 400;
-      letter-spacing: .03em;
-      line-height: 1.15;
-    }
-    .flower {
-      position: absolute;
-      left: -2px;
-      top: -6px;
-      width: 38px;
-      height: 38px;
-    }
-    .poster-script {
-      display: block;
-      margin-top: 4px;
+      width: 8.6cqw;
+      height: 8.6cqw;
+      border-radius: 1.6cqw;
+      background: #ee1c24;
       color: #fff;
-      font-family: "Great Vibes", cursive;
-      font-size: clamp(28px, 3.2vw, 40px);
-      font-weight: 400;
-      letter-spacing: .02em;
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 7.4cqw;
       line-height: 1;
+    }
+    .badge-en {
+      font-family: Anton, Impact, sans-serif;
+      font-size: 9.2cqw;
+      line-height: 0.8;
+      letter-spacing: 0.01em;
+      color: #fff;
+      transform: skewX(-10deg);
+      -webkit-text-stroke: 0.05em #ee1c24;
+      paint-order: stroke fill;
+    }
+    .badge-zh {
+      display: block;
+      font-size: 18.6cqw;
+      line-height: 1.02;
+      letter-spacing: -0.05em;
+      color: #fff;
+    }
+    .badge-date {
+      display: inline-block;
+      margin-top: 1.6cqw;
+      padding: 0.7cqw 2.6cqw 0.8cqw;
+      border: 0.4cqw solid #ee1c24;
+      border-radius: 1.4cqw;
+      font-family: Anton, Impact, sans-serif;
+      font-size: 3.3cqw;
+      letter-spacing: 0.16em;
+      line-height: 1;
+      color: #fff;
     }
     .hero .jp { font-size: 18px; letter-spacing: .28em; margin-top: 14px; }
     .hero .tagline { font-size: 18px; margin-top: 22px; max-width: 28em; }
@@ -375,8 +375,6 @@
       .hero, .trip-summary, .flights, .feature-row, .practical-grid, .time-slot { grid-template-columns: 1fr; }
       .hero figure { min-height: 240px; }
       .hero img { position: static; height: 240px; }
-      .poster-brush { font-size: 30px; }
-      .flower { width: 32px; height: 32px; }
       .flight + .flight { border-left: 0; border-top: 1px solid var(--line); }
       .day-counter { font-size: 48px; min-width: 64px; }
       .day-link { flex: none; }
@@ -402,10 +400,11 @@
 
     <header class="hero">
       <div class="hero-copy">
-        <h1 class="poster">
-          <span class="poster-badge">香港寬頻 <span class="poster-x" aria-hidden="true">×</span> Achiever</span>
-          <span class="poster-brush"><svg class="flower" viewBox="0 0 64 64" aria-hidden="true"><g fill="#fff"><circle cx="32" cy="13" r="11"/><circle cx="50" cy="26" r="11"/><circle cx="43" cy="48" r="11"/><circle cx="21" cy="48" r="11"/><circle cx="14" cy="26" r="11"/><circle cx="32" cy="32" r="8"/></g></svg>爆數潮汕慶功之旅</span>
-          <span class="poster-script">11–13 Dec</span>
+        <h1 class="badge">
+          <span class="badge-top"><span class="badge-hk">香港寬頻</span><span class="badge-x">×</span><span class="badge-en">Achiever</span></span>
+          <span class="badge-zh">爆數潮汕</span>
+          <span class="badge-zh">慶功之旅</span>
+          <span class="badge-date">11–13 DEC</span>
         </h1>
         <p class="jp">汕頭 · 南澳 · 潮州</p>
         <p class="tagline">三天兩晚，高鐵來回。老城騎樓、海島沙灘，同埋一座可以慢慢行的古城。</p>

@@ -122,6 +122,71 @@
     h1, h2, h3, p { margin: 0; }
     h1 { font-size: clamp(64px, 9vw, 132px); line-height: .95; letter-spacing: .08em; font-weight: 900; }
     h2 { font-size: clamp(32px, 4vw, 52px); letter-spacing: .06em; font-weight: 900; }
+    .playtitle {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-size: clamp(40px, 6vw, 72px);
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-align: center;
+      cursor: pointer;
+    }
+    .playtitle small {
+      display: block;
+      margin-top: 6px;
+      font-size: 16px;
+      letter-spacing: .14em;
+      font-weight: 800;
+      color: var(--gold-2);
+    }
+    .slide.clip { align-items: center; justify-content: center; text-align: center; gap: 8px; }
+    .player {
+      width: min(960px, 100%);
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 4px solid #ffb3d4;
+      background: #fff;
+      box-shadow: 0 12px 0 rgba(255, 143, 184, .28);
+    }
+    .player iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .slide.award { align-items: center; text-align: center; gap: 8px; }
+    .crest { width: min(200px, 32vh); height: auto; }
+    .podium { width: min(1080px, 100%); display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+    .place {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .place .who { font-size: clamp(22px, 2.4vw, 32px); font-weight: 900; }
+    .place .cash { font-size: clamp(26px, 3vw, 40px); font-weight: 900; color: var(--gold-2); }
+    .prizeset { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 10px; }
+    .prizeset label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 800; color: var(--cream-dim); }
+    .prizeset input {
+      width: 168px;
+      font-size: 22px;
+      font-weight: 900;
+      text-align: center;
+      border: 1px solid rgba(255, 79, 147, .35);
+      border-radius: 10px;
+      padding: 6px 8px;
+      background: #fff;
+      color: var(--cream);
+    }
+    @media (max-width: 800px) {
+      .podium { grid-template-columns: 1fr; }
+    }
     .eyebrow { letter-spacing: .42em; font-weight: 800; color: var(--gold); font-size: 15px; }
     .lede { margin-top: 8px; font-size: clamp(20px, 2.4vw, 32px); color: var(--cream-dim); font-weight: 700; }
     .hero { display: flex; align-items: center; justify-content: center; gap: 36px; }
@@ -755,7 +820,10 @@
         masterBack: null,
         lastSec: 999,
         readyAt: 0,
-        leftAtEnd: 0
+        leftAtEnd: 0,
+        prizes: { gold: 0, silver: 0, bronze: 0 },
+        clipBack: null,
+        awardBack: null
       };
     }
 
@@ -803,6 +871,20 @@
       if (n >= 8) return 'xlong';
       if (n >= 6) return 'long';
       return '';
+    }
+    const CLIP_SRC = 'https://www.youtube.com/embed/nXsiS2-dYWg?start=205&end=240&autoplay=1&rel=0&modestbranding=1&playsinline=1';
+    function clampPrize(v) {
+      const digits = String(v ?? '').replace(/[^\d]/g, '');
+      if (!digits) return 0;
+      return Math.min(1000000, parseInt(digits, 10));
+    }
+    function money(n) {
+      const v = clampPrize(n);
+      return v ? ('HK$' + v.toLocaleString('en-HK')) : '未設定';
+    }
+    function ensurePrizes() {
+      const p = state.prizes || {};
+      state.prizes = { gold: clampPrize(p.gold), silver: clampPrize(p.silver), bronze: clampPrize(p.bronze) };
     }
     function clampScore(v) {
       const n = Math.round(Number(v));
@@ -906,6 +988,7 @@
         s.menu = false;
         s.modal = null;
         s.toast = '';
+        if (!s.prizes) s.prizes = { gold: 0, silver: 0, bronze: 0 };
         return s;
       } catch (e) {
         return null;
@@ -1345,12 +1428,52 @@
     }
     function doReset() {
       const names = state.groups.map((g) => (g.name || '').trim());
+      const prizes = state.prizes;
       stopLoops();
       drawToken += 1;
       state = fresh();
+      state.prizes = prizes;
+      ensurePrizes();
       state.groups.forEach((g, i) => {
         if (names[i]) g.name = names[i];
       });
+      render();
+    }
+    function rememberBack() {
+      return {
+        slide: state.slide,
+        running: !!state.running,
+        leftMs: state.running ? Math.max(0, state.deadline - Date.now()) : Math.max(0, state.leftAtEnd || 0),
+        questionMs: state.questionAt ? Date.now() - state.questionAt : 0
+      };
+    }
+    function openSide(slide, key) {
+      if (state.slide === slide) return;
+      state[key] = rememberBack();
+      stopLoops();
+      state.running = false;
+      state.slide = slide;
+      state.menu = false;
+      state.modal = null;
+      render();
+    }
+    function closeSide(key) {
+      const back = state[key];
+      state[key] = null;
+      state.menu = false;
+      const slide = back && back.slide ? back.slide : 'rules';
+      state.slide = slide === 'countdown' ? 'ready' : slide;
+      if (state.slide === 'play' && back && back.running) {
+        state.running = true;
+        state.deadline = Date.now() + Math.max(0, back.leftMs || 0);
+        state.questionAt = Date.now() - Math.max(0, back.questionMs || 0);
+        state.lastSec = Math.ceil(Math.max(0, back.leftMs || 0) / 1000);
+        render();
+        if (state.deadline <= Date.now()) finishTurn('time');
+        else tick();
+        return;
+      }
+      if (state.slide === 'ready') state.readyAt = Date.now() - 500;
       render();
     }
     function fillSamples() {
@@ -1450,6 +1573,8 @@
         return '第 ' + (state.turn + 1) + ' / 8 組';
       }
       if (state.slide === 'rules') return '';
+      if (state.slide === 'clip') return '雞腸動作堂';
+      if (state.slide === 'award') return '頒獎';
       if (state.slide === 'master') return '主持人';
       if (state.slide === 'draw') return '抽第一組';
       return '動作猜字';
@@ -1460,10 +1585,12 @@
       const endBtn = inGame ? '<button type="button" data-act="ask-rank">結束並睇排名</button>' : '';
       const backBtn = state.rankBack ? '<button type="button" data-act="resume-rank">返去繼續</button>' : '';
       const nameBtn = state.slide === 'master' ? '' : '<button type="button" data-act="master">改組名</button>';
+      const clipBtn = state.slide === 'clip' ? '' : '<button type="button" data-act="clip">雞腸動作堂</button>';
+      const awardBtn = state.slide === 'award' ? '' : '<button type="button" data-act="award">頒獎</button>';
       return '<div class="menu" data-act="noop">' +
         '<button type="button" data-act="fullscreen">' + (document.fullscreenElement ? '離開全螢幕' : '全螢幕') + '</button>' +
         '<button type="button" data-act="mute">' + (state.sound ? '關閉音效' : '開啟音效') + '</button>' +
-        nameBtn +
+        nameBtn + clipBtn + awardBtn +
         '<p class="keys">快捷鍵：1 對 · 2 錯 · 3 跳過 · ⌫ 撤銷</p>' +
         liveBtn + backBtn + endBtn +
         '<button type="button" data-act="ask-reset">重新由頭</button>' +
@@ -1487,7 +1614,7 @@
         '八組打完按分數排名。同題數就睇邊組更快。'
       ];
       const names = '<ul class="namepreview">' + state.groups.map((g) => '<li>' + esc(g.name || ('第' + (g.id + 1) + '組')) + '</li>').join('') + '</ul>';
-      return '<section class="slide scroll rules"><h2>先睇點玩</h2>' +
+      return '<section class="slide scroll rules"><button type="button" class="playtitle" data-act="clip">雞腸動作堂<small>撳一下播片</small></button>' +
         '<p class="hint" style="text-align:center">組名已預先填好。要改名，撳右上角「主持」。睇完就可以直接抽第一組。</p>' + names +
         '<ol class="rulelist">' +
         rules.map((t, i) => '<li><b>' + (i + 1) + '</b><span>' + t + '</span></li>').join('') +
@@ -1644,9 +1771,37 @@
         '</p><div class="row"><button type="button" class="ghost" data-act="modal-no">取消</button>' +
         '<button type="button" class="primary" data-act="modal-yes">確定</button></div></div></div>';
     }
+    function playedGroup(g) {
+      return g.usedMs != null || g.leftMs != null || g.timeOverrideSec != null || g.manual || (g.marks || []).some(Boolean);
+    }
+    function clipHtml() {
+      return '<section class="slide clip"><h2>雞腸動作堂</h2><p class="hint">03:25 – 04:00</p>' +
+        '<div class="player"><iframe title="雞腸動作堂" src="' + esc(CLIP_SRC) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>' +
+        '<div class="row"><button type="button" class="primary" data-act="clip-back">播完，返去</button></div></section>';
+    }
+    function awardHtml() {
+      ensurePrizes();
+      const seats = [['gold', 1, '冠', '冠軍'], ['silver', 2, '亞', '亞軍'], ['bronze', 3, '季', '季軍']];
+      const cards = seats.map(([key, rank, badge, label]) => {
+        const rows = state.order.length ? scoreRows().filter((r) => r.rank === rank && playedGroup(r.g)) : [];
+        const who = rows.length ? rows.map((r) => r.g.name || '未命名').join('、') : '未有得獎組';
+        return '<article class="place"><span class="badge">' + badge + '</span><h3>' + label + '</h3><p class="who">' + esc(who) +
+          '</p><p class="cash" data-prize-show="' + key + '">' + esc(money(state.prizes[key])) + '</p></article>';
+      }).join('');
+      const fields = seats.map(([key, , , label]) => {
+        const v = state.prizes[key];
+        return '<label>' + label + '獎金<input data-act="prize" data-prize="' + key + '" inputmode="numeric" maxlength="7" placeholder="輸入獎金" value="' +
+          (v ? v : '') + '" /></label>';
+      }).join('');
+      return '<section class="slide scroll award"><img class="crest" src="syk-logo.jpg" alt="聖育強中學" /><h2>頒獎</h2>' +
+        '<div class="podium">' + cards + '</div><div class="prizeset">' + fields + '</div>' +
+        '<div class="row"><button type="button" class="primary" data-act="award-back">返回</button></div></section>';
+    }
     function viewHtml() {
       switch (state.slide) {
         case 'rules': return rulesHtml();
+        case 'clip': return clipHtml();
+        case 'award': return awardHtml();
         case 'master': return masterHtml();
         case 'draw': return drawHtml();
         case 'ready': return readyHtml();
@@ -1676,6 +1831,10 @@
       }
       state.menu = false;
       if (name === 'rules') { state.slide = 'rules'; render(); return; }
+      if (name === 'clip') { openSide('clip', 'clipBack'); return; }
+      if (name === 'clip-back') { closeSide('clipBack'); return; }
+      if (name === 'award') { openSide('award', 'awardBack'); return; }
+      if (name === 'award-back') { closeSide('awardBack'); return; }
       if (name === 'cover') { state.slide = 'cover'; render(); return; }
       if (name === 'master') { openNames(); return; }
       if (name === 'master-back') { closeNames(); return; }
@@ -1752,6 +1911,13 @@
           if (champ) champ.textContent = champPlain();
         }
       }
+      if (t.dataset.act === 'prize' && state.prizes[t.dataset.prize] != null) {
+        state.prizes[t.dataset.prize] = clampPrize(t.value);
+        save();
+        document.querySelectorAll('[data-prize-show="' + t.dataset.prize + '"]').forEach((el) => {
+          el.textContent = money(state.prizes[t.dataset.prize]);
+        });
+      }
     });
     document.body.addEventListener('change', (e) => {
       const t = e.target;
@@ -1793,9 +1959,13 @@
       if (e.key === 'ArrowLeft') {
         if (state.slide === 'master') act('master-back');
         else if (state.slide === 'draw') act('back-master');
+        else if (state.slide === 'clip') act('clip-back');
+        else if (state.slide === 'award') act('award-back');
         return;
       }
       if (e.key === 'Escape') {
+        if (state.slide === 'clip') { act('clip-back'); return; }
+        if (state.slide === 'award') { act('award-back'); return; }
         if (state.rankBack) { resumeRank(); return; }
         if (state.menu) { state.menu = false; render(); }
         return;
@@ -1813,6 +1983,7 @@
       state.menu = false;
       state.modal = null;
       state.toast = '';
+      ensurePrizes();
       render();
       if (state.slide === 'play' && state.running) {
         if (!state.questionAt) state.questionAt = Date.now();

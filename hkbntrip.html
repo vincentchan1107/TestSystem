@@ -1401,7 +1401,7 @@
       if (['ready', 'countdown', 'play', 'timesup'].includes(state.slide) && state.order.length) {
         return '第 ' + (state.turn + 1) + ' / 8 組';
       }
-      if (state.slide === 'rules') return '點玩';
+      if (state.slide === 'rules') return '';
       if (state.slide === 'master') return '主持人';
       if (state.slide === 'draw') return '抽第一組';
       return '動作猜字';
@@ -1420,8 +1420,10 @@
       '</div>';
     }
     function topbarHtml() {
-      return '<header class="topbar"><div class="brand">香港寬頻 x Achiever 再爆數<br>潮汕慶功之旅</div><div class="meta">' +
-        esc(topMeta()) + '</div><div class="host"><button type="button" class="hostbtn" data-act="menu" aria-expanded="' +
+      const meta = topMeta();
+      return '<header class="topbar"><div class="brand">香港寬頻 x Achiever 再爆數<br>潮汕慶功之旅</div>' +
+        (meta ? '<div class="meta">' + esc(meta) + '</div>' : '') +
+        '<div class="host"><button type="button" class="hostbtn" data-act="menu" aria-expanded="' +
         (state.menu ? 'true' : 'false') + '">主持</button>' + (state.menu ? menuHtml() : '') + '</div></header>';
     }
     function coverHtml() { return rulesHtml(); }

@@ -3,30 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#120c09" />
+  <meta name="theme-color" content="#ff8fb8" />
   <title>潮汕旅行之旅 · 動作猜字</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23e5483a'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='32' fill='white' font-family='sans-serif'%3E%E6%BD%AE%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #120c09;
-      --cream: #fff4e4;
-      --cream-dim: #e6d3b8;
-      --muted: #b5a08a;
-      --gold: #f2c14e;
-      --gold-2: #ffe6a6;
-      --red: #e5483a;
-      --green: #1ea36a;
-      --ink: #2a160e;
-      --line: rgba(255, 228, 190, .16);
+      --bg: #ffe3f2;
+      --cream: #5c2348;
+      --cream-dim: #8d4d72;
+      --muted: #a86b8c;
+      --gold: #ff4f93;
+      --gold-2: #c2185b;
+      --red: #ef4d6a;
+      --green: #1fa866;
+      --ink: #5c2348;
+      --line: rgba(194, 24, 91, .16);
+      --card: rgba(255, 255, 255, .9);
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
     body {
       color: var(--cream);
       font-family: "PingFang TC", "PingFang HK", "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", "WenQuanYi Micro Hei", "Droid Sans Fallback", sans-serif;
-      background: #070504;
+      background:
+        radial-gradient(900px 480px at 8% -10%, #ffffff 0%, transparent 58%),
+        radial-gradient(720px 420px at 100% 0%, #ffd0ea, transparent 55%),
+        linear-gradient(180deg, #b7ecff 0%, #ffe4f6 38%, #fff7fb 62%, #d8f8c4 100%);
       overflow: hidden;
       user-select: none;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(circle at 18px 22px, rgba(255, 255, 255, .95) 0 2px, transparent 3px),
+        radial-gradient(circle at 78px 64px, rgba(255, 214, 84, .9) 0 2.5px, transparent 3.5px),
+        radial-gradient(circle at 46px 96px, rgba(255, 143, 184, .8) 0 2px, transparent 3px);
+      background-size: 140px 130px;
     }
     button, input { font: inherit; color: inherit; }
     button { cursor: pointer; }
@@ -38,21 +54,11 @@
       height: 100%;
       display: flex;
       flex-direction: column;
-      padding: 18px 28px 14px;
-      background:
-        radial-gradient(980px 460px at 50% -12%, rgba(242, 193, 78, .18), transparent 58%),
-        radial-gradient(640px 380px at 108% 108%, rgba(229, 72, 58, .14), transparent 52%),
-        linear-gradient(180deg, #1c120d 0%, #120c09 72%);
-      box-shadow: inset 0 0 0 3px #6a3a22, inset 0 0 0 8px #1a0f0b, inset 0 0 0 10px rgba(242, 193, 78, .75);
+      z-index: 1;
+      padding: 22px 28px 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(255, 247, 252, .5));
+      box-shadow: inset 0 0 0 7px rgba(255, 255, 255, .88), inset 0 0 0 13px #7dce6a;
       overflow: hidden;
-    }
-    #stage::before {
-      content: "";
-      position: absolute;
-      left: 12px; right: 12px; top: 0;
-      height: 8px;
-      pointer-events: none;
-      background: repeating-linear-gradient(90deg, #e5483a 0 16px, #f2c14e 16px 26px, transparent 26px 34px);
     }
     .topbar {
       position: relative;
@@ -67,8 +73,8 @@
     .meta { font-weight: 800; color: var(--cream-dim); letter-spacing: .08em; }
     .host { position: relative; }
     .hostbtn, .ghost, .menu button {
-      border: 1px solid rgba(242, 193, 78, .45);
-      background: rgba(0, 0, 0, .22);
+      border: 1px solid rgba(255, 79, 147, .45);
+      background: rgba(255, 255, 255, .82);
       color: var(--gold-2);
       border-radius: 999px;
       padding: 8px 16px;
@@ -83,11 +89,11 @@
       flex-direction: column;
       gap: 8px;
       padding: 12px;
-      background: #2c1c13;
-      border: 1px solid rgba(242, 193, 78, .45);
+      background: #fff;
+      border: 1px solid rgba(255, 79, 147, .4);
       border-radius: 16px;
       text-align: left;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, .35);
+      box-shadow: 0 18px 40px rgba(194, 24, 91, .18);
     }
     .menu button { border-radius: 12px; text-align: left; }
     .menu .keys { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
@@ -95,6 +101,7 @@
     .slide { flex: 1; min-height: 0; display: flex; flex-direction: column; }
     .slide.scroll { overflow: auto; }
     .slide.rules, .slide.master { justify-content: safe center; }
+    .slide.rules > .eyebrow, .slide.rules > h2, .slide.rules > .hint { text-align: center; }
     .slide.center { align-items: center; justify-content: center; text-align: center; }
     h1, h2, h3, p { margin: 0; }
     h1 { font-size: clamp(64px, 9vw, 132px); line-height: .95; letter-spacing: .08em; font-weight: 900; }
@@ -114,15 +121,16 @@
       box-shadow: inset 0 0 0 2px rgba(229, 72, 58, .45);
     }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; list-style: none; padding: 0; margin: 18px 0 0; }
-    .chips li {
+    .chips li, .namepreview li {
       padding: 7px 12px;
       border-radius: 999px;
-      background: rgba(255, 244, 228, .06);
+      background: rgba(255, 255, 255, .82);
       border: 1px solid var(--line);
-      color: var(--cream-dim);
+      color: var(--cream);
       font-weight: 800;
       letter-spacing: .06em;
     }
+    .namepreview { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; list-style: none; padding: 0; margin: 14px auto 0; width: min(920px, 100%); }
     .row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 22px; }
     .primary, .ok, .bad, .skip {
       border: 0;
@@ -131,14 +139,14 @@
       letter-spacing: .12em;
     }
     .primary {
-      background: linear-gradient(#ffe7a8, #f2c14e 42%, #e3ae32);
-      color: var(--ink);
-      box-shadow: 0 7px 0 #8a6416;
+      background: linear-gradient(#ffb3d0, #ff4f93 46%, #f02d7a);
+      color: #fff;
+      box-shadow: 0 7px 0 #c2185b;
       padding: 14px 28px;
       font-size: 22px;
     }
     .primary.xl { min-height: 76px; font-size: 28px; padding: 14px 32px; }
-    .primary:active, .ok:active, .bad:active, .skip:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+    .primary:active, .ok:active, .bad:active, .skip:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(194, 24, 91, .28); }
     .ghost { border-radius: 14px; }
     .texty, .minor button {
       background: none;
@@ -164,13 +172,14 @@
       gap: 12px;
       align-items: flex-start;
       text-align: left;
-      background: rgba(255, 244, 228, .05);
+      background: var(--card);
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 14px 14px;
       font-size: 18px;
       line-height: 1.45;
       font-weight: 700;
+      box-shadow: 0 8px 0 rgba(255, 143, 184, .18);
     }
     .rulelist b {
       flex: 0 0 auto;
@@ -185,9 +194,9 @@
       margin-top: 12px;
       padding: 12px 16px;
       border-radius: 14px;
-      background: rgba(229, 72, 58, .12);
-      border: 1px solid rgba(229, 72, 58, .35);
-      color: #ffd0c8;
+      background: #fff0f7;
+      border: 1px solid rgba(255, 79, 147, .35);
+      color: var(--ink);
       font-weight: 800;
       text-align: left;
     }
@@ -207,7 +216,7 @@
       gap: 10px;
       padding: 8px 12px;
       border-radius: 14px;
-      background: rgba(255, 244, 228, .04);
+      background: var(--card);
       border: 1px solid var(--line);
     }
     .field span { width: 22px; font-weight: 900; color: var(--gold); }
@@ -221,15 +230,16 @@
     }
     .field input:focus { outline: none; }
     .field:focus-within { border-color: var(--gold); }
-    .field input::placeholder { color: rgba(255, 244, 228, .32); font-weight: 700; }
+    .field input::placeholder { color: rgba(92, 35, 72, .35); font-weight: 700; }
     .card {
-      background: rgba(255, 244, 228, .05);
-      border: 1px solid rgba(242, 193, 78, .3);
+      background: var(--card);
+      border: 1px solid rgba(255, 79, 147, .28);
       border-radius: 18px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      box-shadow: 0 10px 0 rgba(125, 206, 106, .28);
     }
     .card h3 { letter-spacing: .14em; color: var(--gold-2); }
     .card ul { margin: 0; padding-left: 18px; color: var(--cream-dim); font-weight: 700; line-height: 1.55; }
@@ -247,11 +257,11 @@
       display: flex; gap: 8px; align-items: center;
       padding: 10px 14px;
       border-radius: 999px;
-      background: rgba(255, 244, 228, .06);
+      background: var(--card);
       border: 1px solid var(--line);
       font-weight: 800;
     }
-    .lineup li.first { background: var(--gold); color: var(--ink); }
+    .lineup li.first { background: var(--gold); color: #fff; }
     .lineup em { font-style: normal; opacity: .7; }
     .ready-main, .count-main {
       flex: 1;
@@ -273,8 +283,8 @@
       line-height: 1;
     }
     .clock.danger { color: #ff6b5a; animation: pulse .55s ease-in-out infinite; }
-    .timebar { height: 12px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; }
-    .timebar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e3ae32, #ffe6a6); }
+    .timebar { height: 12px; border-radius: 99px; background: rgba(255, 255, 255, .7); overflow: hidden; }
+    .timebar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff8fb8, #ffe14a); }
     .timebar.danger span { background: #ff5a4a; }
     .timerow { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 8px; }
     .q, .nowplaying { font-weight: 800; color: var(--cream-dim); }
@@ -283,7 +293,7 @@
     .pts strong { font-size: clamp(42px, 6vh, 72px); line-height: .9; color: var(--gold-2); }
     .pts span { display: block; color: var(--muted); font-weight: 800; }
     .dots { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
-    .dot { width: 12px; height: 12px; border-radius: 99px; background: rgba(255, 255, 255, .16); }
+    .dot { width: 12px; height: 12px; border-radius: 99px; background: rgba(92, 35, 72, .18); }
     .dot.correct { background: var(--green); }
     .dot.wrong { background: var(--red); }
     .dot.skip { background: #e39b2b; }
@@ -298,9 +308,10 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      background: rgba(0, 0, 0, .4);
-      border-top: 2px solid rgba(255, 255, 255, .22);
-      border-bottom: 2px solid rgba(255, 255, 255, .22);
+      background: rgba(255, 255, 255, .92);
+      border: 3px solid #ffb3d4;
+      border-radius: 28px;
+      box-shadow: 0 12px 0 rgba(255, 143, 184, .28);
     }
     .cat {
       display: inline-block;
@@ -310,25 +321,25 @@
       font-weight: 900;
       letter-spacing: .18em;
     }
-    .cat.star { background: rgba(242, 193, 78, .16); color: var(--gold-2); }
-    .cat.app { background: rgba(72, 186, 168, .16); color: #9ce7db; }
-    .cat.movie-c { background: rgba(229, 72, 58, .16); color: #ffb1a8; }
-    .cat.movie-j { background: rgba(232, 140, 42, .18); color: #ffd0a1; }
+    .cat.star { background: #ffe7b0; color: #8a5a00; }
+    .cat.app { background: #d7f6ef; color: #0e7a6b; }
+    .cat.movie-c { background: #ffd6ea; color: #b01a5c; }
+    .cat.movie-j { background: #ffe4cc; color: #b35a00; }
     .prompt {
       font-size: clamp(64px, 9vw, 148px);
       font-weight: 900;
       line-height: 1.02;
       letter-spacing: .04em;
       text-align: center;
-      text-shadow: 0 8px 28px rgba(0, 0, 0, .35);
+      text-shadow: 0 6px 0 rgba(255, 182, 214, .45);
       animation: rise .18s ease;
     }
     .prompt.long { font-size: clamp(42px, 6vw, 92px); letter-spacing: 0; }
     .prompt.xlong { font-size: clamp(32px, 4.6vw, 72px); letter-spacing: 0; }
     .last { min-height: 1.3em; margin: 2px 0 10px; text-align: center; color: var(--muted); font-weight: 800; }
-    .last.correct { color: #8ef0c2; }
-    .last.wrong { color: #ffb1a8; }
-    .last.skip { color: #ffd089; }
+    .last.correct { color: #148a4e; }
+    .last.wrong { color: #d4274a; }
+    .last.skip { color: #b86a00; }
     .actions { display: flex; gap: 14px; }
     .actions button {
       flex: 1;
@@ -344,7 +355,7 @@
     .actions small { margin-top: 6px; font-size: 14px; font-weight: 800; letter-spacing: .08em; opacity: .85; }
     .ok { background: var(--green); color: white; box-shadow: 0 6px 0 #0e6a40; }
     .bad { background: var(--red); color: white; box-shadow: 0 6px 0 #8d241c; }
-    .skip { background: #f0b429; color: var(--ink); box-shadow: 0 6px 0 #8a6416; }
+    .skip { background: #ffd23a; color: #6a4300; box-shadow: 0 6px 0 #d9a20a; }
     .minor { display: flex; justify-content: center; align-items: center; gap: 18px; min-height: 34px; }
     .minor .keys { color: var(--muted); font-size: 13px; font-weight: 700; }
     .strip { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 8px 0 0; }
@@ -357,11 +368,11 @@
       white-space: nowrap;
       padding: 6px 8px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, .04);
+      background: rgba(255, 255, 255, .72);
       color: var(--muted);
     }
-    .strip li.on { background: var(--gold); color: var(--ink); }
-    .strip li.done { color: #8d7b68; }
+    .strip li.on { background: var(--gold); color: #fff; }
+    .strip li.done { color: #c48aaa; }
     .strip em { font-style: normal; margin-left: 4px; }
     .count-num { font-size: clamp(120px, 24vw, 280px); font-weight: 900; line-height: .85; color: var(--gold-2); animation: pop .35s ease; }
     .timesup {
@@ -399,31 +410,32 @@
       margin: 0 auto 12px;
       padding: 12px 16px;
       border-radius: 16px;
-      background: rgba(242, 193, 78, .14);
-      border: 1px solid rgba(242, 193, 78, .4);
+      background: linear-gradient(90deg, #fff4c8, #ffe1f0);
+      border: 2px solid #ffd23a;
       text-align: center;
       font-size: clamp(22px, 3vw, 34px);
       font-weight: 900;
       color: var(--gold-2);
+      box-shadow: 0 8px 0 rgba(255, 210, 58, .35);
     }
     .rankhead { width: min(1080px, 100%); margin: 0 auto 8px; display: flex; justify-content: space-between; gap: 12px; align-items: end; }
     .rankhead p { color: var(--muted); font-weight: 700; margin-top: 4px; }
     .tablewrap { width: min(1080px, 100%); margin: 0 auto; overflow-x: auto; }
-    .board { width: 100%; border-collapse: collapse; min-width: 760px; }
+    .board { width: 100%; border-collapse: collapse; min-width: 860px; }
     .board th { font-size: 13px; letter-spacing: .14em; color: var(--muted); font-weight: 800; text-align: center; padding: 6px; }
     .board th.name { text-align: left; }
     .board td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
-    .board tr.r1 td { background: rgba(242, 193, 78, .1); }
+    .board tr.r1 td { background: rgba(255, 210, 58, .22); }
     .badge {
       display: inline-grid; place-items: center;
       min-width: 42px; height: 42px;
       padding: 0 8px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, .06);
+      background: rgba(255, 255, 255, .8);
       font-weight: 900;
       font-size: 20px;
     }
-    tr.r1 .badge { background: var(--gold); color: var(--ink); }
+    tr.r1 .badge { background: var(--gold); color: #fff; }
     .namecell { text-align: left !important; }
     .namecell input {
       width: 100%;
@@ -434,7 +446,7 @@
       font-weight: 900;
       padding: 4px 6px;
     }
-    .namecell input:hover, .namecell input:focus { border-color: rgba(242, 193, 78, .7); }
+    .namecell input:hover, .namecell input:focus { border-color: rgba(255, 79, 147, .7); }
     .namecell .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; color: var(--muted); font-size: 13px; font-weight: 700; padding-left: 6px; }
     .namecell details[open] { flex: 1 1 100%; }
     .namecell summary { display: inline; }
@@ -444,7 +456,7 @@
       width: 34px; height: 34px;
       border-radius: 10px;
       border: 1px solid var(--line);
-      background: rgba(255, 244, 228, .06);
+      background: #fff;
       color: var(--cream);
       font-size: 22px;
       font-weight: 900;
@@ -456,32 +468,33 @@
       text-align: center;
       background: transparent;
       color: var(--cream);
-      border: 1px solid rgba(242, 193, 78, .35);
+      border: 1px solid rgba(255, 79, 147, .35);
       border-radius: 10px;
       padding: 4px 0;
     }
-    .points { font-size: 32px; font-weight: 900; color: var(--gold-2); }
-    .logrow td { text-align: left !important; background: rgba(0, 0, 0, .16); }
+    .points { font-size: 26px; font-weight: 900; color: var(--gold-2); }
+    .timelabel { min-width: 52px; display: inline-block; font-size: 18px; }
+    .logrow td { text-align: left !important; background: rgba(255, 255, 255, .55); }
     .log { margin: 8px 0 0; padding-left: 18px; }
     .log li { display: flex; gap: 10px; align-items: center; padding: 3px 0; font-weight: 700; }
     .log .none { color: var(--muted); }
-    .log .correct { color: #8ef0c2; }
-    .log .wrong { color: #ffb1a8; }
-    .log .skip { color: #ffd089; }
+    .log .correct { color: #148a4e; }
+    .log .wrong { color: #d4274a; }
+    .log .skip { color: #b86a00; }
     summary { cursor: pointer; color: var(--cream-dim); font-weight: 800; }
     .rankactions { width: min(1080px, 100%); margin: 14px auto 8px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
     .modal-back {
       position: fixed;
       inset: 0;
-      background: rgba(8, 5, 3, .72);
+      background: rgba(255, 182, 214, .45);
       display: grid;
       place-items: center;
       z-index: 20;
     }
     .modal {
       width: min(480px, calc(100% - 36px));
-      background: #2c1c13;
-      border: 1px solid rgba(242, 193, 78, .45);
+      background: #fff;
+      border: 2px solid #ff8fb8;
       border-radius: 18px;
       padding: 22px;
       text-align: center;
@@ -492,8 +505,9 @@
       position: fixed;
       top: 22px; left: 50%;
       transform: translateX(-50%);
-      background: var(--cream);
+      background: #fff;
       color: var(--ink);
+      box-shadow: 0 8px 0 #ff8fb8;
       font-weight: 900;
       padding: 10px 16px;
       border-radius: 999px;
@@ -503,6 +517,35 @@
     @keyframes pop { from { transform: scale(.6); opacity: .2; } to { transform: none; opacity: 1; } }
     @keyframes pulse { 50% { transform: scale(1.05); } }
     @keyframes stamp { 0% { transform: scale(1.45) rotate(-14deg); opacity: 0; } 100% { transform: scale(1) rotate(-7deg); opacity: 1; } }
+    .scene { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .scene svg { position: absolute; }
+    .floaty { animation: floaty 5.5s ease-in-out infinite; }
+    .floaty.b { animation-delay: -1.6s; }
+    .floaty.c { animation-delay: -3.1s; }
+    @keyframes floaty { 50% { transform: translateY(-10px); } }
+    #fx { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+    #fx.flash::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, .95), rgba(255, 182, 214, .62) 36%, transparent 68%);
+      animation: flash .75s ease forwards;
+    }
+    .starbit {
+      position: absolute;
+      font-style: normal;
+      line-height: 1;
+      font-size: var(--size);
+      color: var(--tint, #ffd23a);
+      text-shadow: 0 0 12px #fff, 0 0 2px #fff, 0 4px 0 rgba(194, 24, 91, .35);
+      animation: shoot 1.25s cubic-bezier(.1, .7, .2, 1) var(--delay) forwards;
+    }
+    @keyframes shoot {
+      0% { transform: translate(0, 0) scale(.55) rotate(0deg); opacity: 1; }
+      18% { transform: translate(calc(var(--dx) * .28), calc(var(--dy) * .28)) scale(1.25) rotate(calc(var(--rot) * .25)); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(.85) rotate(var(--rot)); opacity: 0; }
+    }
+    @keyframes flash { 0% { opacity: 1; } 100% { opacity: 0; } }
     @media (max-width: 900px) {
       #stage { padding: 16px 14px 10px; }
       .mastergrid, .rulelist, .fields { grid-template-columns: 1fr; }
@@ -518,15 +561,80 @@
       .stamp { font-size: 96px; }
       .clock { font-size: 56px; }
       .rulelist li { padding: 10px; font-size: 16px; }
+      .rankhead p { font-size: 13px; }
+      .champ { margin-bottom: 6px; padding: 8px 12px; font-size: 22px; }
+      .board td { padding: 2px 4px; }
+      .badge { min-width: 34px; height: 34px; font-size: 16px; }
+      .step { width: 28px; height: 28px; font-size: 18px; }
+      .stepper input { width: 46px; font-size: 20px; }
+      .points { font-size: 20px; }
+      .namecell input { font-size: 18px; padding: 0 4px; }
+      .namecell .meta { font-size: 12px; }
+      .rankactions { margin-top: 6px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .prompt, .count-num, .clock.danger, .stamp.time { animation: none; }
+      .prompt, .count-num, .clock.danger, .stamp.time, .floaty, .starbit, #fx.flash::before { animation: none; }
     }
   </style>
 </head>
 <body>
+  <div class="scene" aria-hidden="true">
+    <svg class="floaty" viewBox="0 0 120 90" width="150" height="112" style="left:2%;top:4%">
+      <ellipse cx="34" cy="28" rx="22" ry="16" fill="#fff"/><ellipse cx="58" cy="24" rx="26" ry="18" fill="#fff"/><ellipse cx="80" cy="32" rx="18" ry="13" fill="#fff"/>
+    </svg>
+    <svg class="floaty b" viewBox="0 0 80 140" width="70" height="120" style="right:6%;top:3%">
+      <ellipse cx="40" cy="42" rx="24" ry="30" fill="#7ec8ff"/><ellipse cx="40" cy="46" rx="12" ry="16" fill="#fff" opacity=".55"/>
+      <path d="M28 70c8 18 16 18 24 0" fill="#5aa7e6"/><path d="M40 72v48" stroke="#f2a0c4" stroke-width="3"/>
+    </svg>
+    <svg class="floaty c" viewBox="0 0 80 140" width="64" height="110" style="left:18%;top:2%">
+      <ellipse cx="40" cy="40" rx="22" ry="28" fill="#ff8fb8"/><path d="M40 68v50" stroke="#ffd23a" stroke-width="3"/>
+    </svg>
+    <svg class="floaty" viewBox="0 0 90 90" width="86" height="86" style="right:18%;top:8%">
+      <circle cx="45" cy="48" r="16" fill="#ffe14a" stroke="#f2b90a" stroke-width="3"/>
+      <path d="M45 18c8 10-2 16 0 28M20 40c12 4 14-6 26-2M70 46c-10 8-16-2-26 2" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <svg viewBox="0 0 160 150" width="168" height="156" style="left:0;bottom:0">
+      <ellipse cx="80" cy="138" rx="70" ry="16" fill="#b6ef8e"/>
+      <circle cx="78" cy="78" r="28" fill="#ffd8bf"/>
+      <path d="M50 74c2-34 54-38 58-4-8-18-48-20-58 4z" fill="#2b241f"/>
+      <path d="M62 62l6 8-8 2z" fill="#ffe14a"/>
+      <circle cx="68" cy="80" r="8" fill="none" stroke="#3a312c" stroke-width="2.4"/>
+      <circle cx="90" cy="80" r="8" fill="none" stroke="#3a312c" stroke-width="2.4"/>
+      <path d="M76 80h6" stroke="#3a312c" stroke-width="2"/>
+      <circle cx="70" cy="81" r="2" fill="#3a312c"/><circle cx="92" cy="81" r="2" fill="#3a312c"/>
+      <path d="M74 92c4 4 10 4 14 0" fill="none" stroke="#e07a8a" stroke-width="2" stroke-linecap="round"/>
+      <path d="M48 108h60l-6 22H54z" fill="#7a1f2b"/>
+      <path d="M52 114h52M54 120h48" stroke="#ffe14a" stroke-width="4"/>
+      <path d="M112 96l28 18" stroke="#c9a36a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M138 110l8-14 6 6-10 12z" fill="#ffe14a"/>
+    </svg>
+    <svg viewBox="0 0 170 160" width="176" height="166" style="right:0;bottom:0">
+      <ellipse cx="86" cy="148" rx="74" ry="16" fill="#b6ef8e"/>
+      <circle cx="86" cy="86" r="26" fill="#ffd8bf"/>
+      <path d="M48 90c4-46 78-50 82 2-18-28-64-30-82-2z" fill="#8a4b24"/>
+      <circle cx="76" cy="88" r="3" fill="#3a312c"/><circle cx="98" cy="88" r="3" fill="#3a312c"/>
+      <path d="M80 98c4 4 10 4 14 0" fill="none" stroke="#e07a8a" stroke-width="2" stroke-linecap="round"/>
+      <path d="M58 116h56v24H58z" fill="#ff8fb8"/>
+      <rect x="96" y="40" width="36" height="28" rx="4" fill="#7ec8ff" stroke="#fff" stroke-width="3"/>
+      <path d="M100 54h28" stroke="#fff" stroke-width="3"/>
+    </svg>
+    <svg class="floaty b" viewBox="0 0 90 80" width="92" height="82" style="right:14%;bottom:18%">
+      <ellipse cx="46" cy="40" rx="22" ry="16" fill="#f7f7f7" stroke="#d9d3ea" stroke-width="2"/>
+      <circle cx="38" cy="38" r="3" fill="#3a312c"/><circle cx="54" cy="38" r="3" fill="#3a312c"/>
+      <path d="M34 18l6 10M58 16l-4 12" stroke="#f2a0c4" stroke-width="3" stroke-linecap="round"/>
+      <path d="M22 36c-12 2-14 16-4 16M70 36c12 2 14 16 4 16" fill="#ffe9a8"/>
+    </svg>
+    <svg viewBox="0 0 70 80" width="54" height="62" style="left:16%;bottom:8%">
+      <circle cx="28" cy="58" r="10" fill="#fff"/><circle cx="44" cy="60" r="8" fill="#ffd6ea"/>
+      <circle cx="28" cy="46" r="8" fill="#ffe14a"/><rect x="26" y="18" width="4" height="22" rx="2" fill="#7dce6a"/>
+    </svg>
+    <svg viewBox="0 0 120 70" width="92" height="54" style="left:7%;top:16%;opacity:.8">
+      <path d="M10 52h100V34H78V22H48v12H10z" fill="#f7d7ea"/><path d="M40 22V10h10v12" fill="#ff8fb8"/><rect x="18" y="40" width="8" height="8" fill="#7ec8ff"/>
+    </svg>
+  </div>
+  <div id="fx" aria-hidden="true"></div>
   <div id="stage"></div>
-  <noscript><p style="color:#fff4e4;padding:24px">請開啟 JavaScript，再用瀏覽器打開這個檔。</p></noscript>
+  <noscript><p style="color:#5c2348;padding:24px">請開啟 JavaScript，再用瀏覽器打開這個檔。</p></noscript>
   <script>
     // 題庫。每組 4 個明星、3 個電器、3 套電影；八組合共用 32 / 24 / 24，其餘留來換題。
     const STARS = [
@@ -553,8 +661,11 @@
       ['成龍電影','霹靂火'],['成龍電影','雙龍會'],['成龍電影','蛇形刁手'],['成龍電影','西域威龍'],['成龍電影','英倫對決']
     ].map(([cat, text]) => ({ cat, text }));
 
-    const ROUND_MS = 120000;
-    const KEY = 'chaoshan-charades-v1';
+    const ROUND_MS = 180000;
+    const ROUND_SEC = 180;
+    const KEY = 'chaoshan-charades-v2';
+    // 開波前改呢八個組別名。頁面一打開就填好，唔使現場先打。
+    const PRESET_NAMES = ['A組', 'B組', 'C組', 'D組', 'E組', 'F組', 'G組', 'H組'];
     const SAMPLES = ['汕頭組','潮州組','揭陽組','普寧組','牛肉組','工夫茶組','蠔烙組','魚丸組'];
 
     function assertUnique(list, label) {
@@ -573,15 +684,19 @@
 
     function fresh() {
       return {
-        version: 1,
-        slide: 'cover',
+        version: 2,
+        slide: 'rules',
         groups: Array.from({ length: 8 }, (_, i) => ({
           id: i,
-          name: '',
+          name: PRESET_NAMES[i] || ('第' + (i + 1) + '組'),
           words: [],
           marks: [],
+          gains: [],
           cursor: 0,
-          manual: null
+          manual: null,
+          usedMs: null,
+          leftMs: null,
+          timeOverrideSec: null
         })),
         order: [],
         turn: 0,
@@ -664,14 +779,55 @@
         skip: clampScore(g.manual.skip)
       };
     }
-    function scoreOf(g) { return shownCounts(g).correct; }
+    function clampUsedSec(v) {
+      const n = Math.round(Number(v));
+      if (!Number.isFinite(n)) return 0;
+      return Math.max(0, Math.min(ROUND_SEC, n));
+    }
+    function usedSecOf(g) {
+      if (!g) return null;
+      if (g.timeOverrideSec != null) return clampUsedSec(g.timeOverrideSec);
+      if (g.usedMs == null) return null;
+      return clampUsedSec(Math.round(g.usedMs / 1000));
+    }
+    function recordedGains(g) {
+      const gains = [];
+      (g.marks || []).forEach((m, i) => {
+        if (m === 'correct' && g.gains && g.gains[i] != null) gains.push(g.gains[i]);
+      });
+      return gains;
+    }
+    function bonusSeconds(g) {
+      const correct = shownCounts(g).correct;
+      if (correct <= 0) return 0;
+      const gains = recordedGains(g);
+      if (g.timeOverrideSec != null && g.usedMs != null && gains.length) {
+        const baseUsed = clampUsedSec(Math.round(g.usedMs / 1000));
+        const delta = clampUsedSec(g.timeOverrideSec) - baseUsed;
+        const kept = gains.slice(0, Math.min(gains.length, correct));
+        const extra = Math.max(0, correct - gains.length);
+        const pad = g.leftMs == null ? 0 : Math.max(0, Math.ceil(g.leftMs / 1000));
+        return Math.max(0, kept.reduce((a, b) => a + b, 0) - delta * kept.length + extra * Math.max(0, pad - delta));
+      }
+      if (g.timeOverrideSec != null) {
+        return correct * Math.max(0, ROUND_SEC - clampUsedSec(g.timeOverrideSec));
+      }
+      if (!gains.length) {
+        const left = g.leftMs == null ? 0 : Math.max(0, Math.ceil(g.leftMs / 1000));
+        return correct * left;
+      }
+      if (correct < gains.length) return gains.slice(0, correct).reduce((a, b) => a + b, 0);
+      const pad = g.leftMs == null ? 0 : Math.max(0, Math.ceil(g.leftMs / 1000));
+      return gains.reduce((a, b) => a + b, 0) + (correct - gains.length) * pad;
+    }
+    function scoreOf(g) { return shownCounts(g).correct * 1000 + bonusSeconds(g); }
     function currentGroup() {
       const idx = state.order[state.turn];
       return idx == null ? null : state.groups[idx];
     }
     function scoreRows() {
       const items = state.groups.map((g, idx) => ({ g, idx, score: scoreOf(g) }));
-      items.sort((a, b) => b.score - a.score || a.idx - b.idx);
+      items.sort((a, b) => b.score - a.score || (usedSecOf(a.g) ?? ROUND_SEC) - (usedSecOf(b.g) ?? ROUND_SEC) || a.idx - b.idx);
       let last = null;
       let rank = 0;
       items.forEach((it, i) => {
@@ -720,7 +876,7 @@
         const raw = localStorage.getItem(KEY);
         if (!raw) return null;
         const s = JSON.parse(raw);
-        if (!s || s.version !== 1 || !Array.isArray(s.groups) || s.groups.length !== 8) return null;
+        if (!s || s.version !== 2 || !Array.isArray(s.groups) || s.groups.length !== 8) return null;
         s.menu = false;
         s.modal = null;
         s.toast = '';
@@ -751,6 +907,39 @@
         g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
         o.stop(audioCtx.currentTime + dur);
       } catch (e) { /* ignore */ }
+    }
+    function burstStars() {
+      const layer = document.getElementById('fx');
+      if (!layer) return;
+      const quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      layer.innerHTML = '';
+      layer.classList.remove('flash');
+      void layer.offsetWidth;
+      layer.classList.add('flash');
+      const glyphs = ['★', '✦', '✧', '⭐', '✶'];
+      const tints = ['#ffd23a', '#ff8fb8', '#fff', '#7ec8ff', '#ffe14a'];
+      const count = quiet ? 24 : 78;
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('i');
+        star.className = 'starbit';
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const dist = quiet ? 40 : 140 + Math.random() * 460;
+        star.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+        star.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+        star.style.setProperty('--rot', (Math.random() * 240 - 120) + 'deg');
+        star.style.setProperty('--delay', (Math.random() * 0.12) + 's');
+        star.style.setProperty('--size', (22 + Math.random() * 34) + 'px');
+        star.style.setProperty('--tint', tints[i % tints.length]);
+        star.style.left = (46 + Math.random() * 8) + '%';
+        star.style.top = (40 + Math.random() * 10) + '%';
+        star.textContent = glyphs[i % glyphs.length];
+        layer.appendChild(star);
+      }
+      clearTimeout(burstStars.timer);
+      burstStars.timer = setTimeout(() => {
+        layer.classList.remove('flash');
+        layer.innerHTML = '';
+      }, quiet ? 400 : 1300);
     }
     function toast(msg) {
       state.toast = msg;
@@ -799,8 +988,12 @@
           return { cat: m.cat, text: m.text, kind: 'movie' };
         });
         g.marks = g.words.map(() => null);
+        g.gains = g.words.map(() => null);
         g.cursor = 0;
         g.manual = null;
+        g.usedMs = null;
+        g.leftMs = null;
+        g.timeOverrideSec = null;
       });
       state.spares = {
         star: stars.map((text) => ({ cat: '香港明星', text, kind: 'star' })),
@@ -859,6 +1052,7 @@
       state.running = false;
       state.menu = false;
       render();
+      burstStars();
       beep(523, 0.08);
       countId = setInterval(() => {
         state.count -= 1;
@@ -923,6 +1117,16 @@
     function finishTurn(reason) {
       if (state.slide === 'timesup' && state.reason === reason) return;
       state.leftAtEnd = Math.max(0, (state.deadline || 0) - Date.now());
+      const g = currentGroup();
+      if (g) {
+        if (reason === 'absent') {
+          g.usedMs = ROUND_MS;
+          g.leftMs = 0;
+        } else {
+          g.leftMs = state.leftAtEnd;
+          g.usedMs = Math.max(0, Math.min(ROUND_MS, ROUND_MS - state.leftAtEnd));
+        }
+      }
       stopLoops();
       state.running = false;
       state.reason = reason;
@@ -944,6 +1148,9 @@
       const g = currentGroup();
       if (!g || g.cursor >= g.words.length) return;
       markAt = now;
+      if (!g.gains || g.gains.length !== g.words.length) g.gains = g.words.map((_, i) => (g.gains && g.gains[i] != null) ? g.gains[i] : null);
+      const leftSec = Math.max(0, Math.ceil((state.deadline - now) / 1000));
+      g.gains[g.cursor] = kind === 'correct' ? leftSec : null;
       g.marks[g.cursor] = kind;
       g.cursor += 1;
       if (kind === 'correct') beep(988, 0.07, 'sine', 0.04);
@@ -962,6 +1169,7 @@
       if (state.slide !== 'play' && !resume) return;
       g.cursor -= 1;
       g.marks[g.cursor] = null;
+      if (g.gains) g.gains[g.cursor] = null;
       if (resume) {
         state.reason = '';
         state.slide = 'play';
@@ -1015,6 +1223,8 @@
       if (g) {
         g.cursor = 0;
         g.marks = (g.words || []).map(() => null);
+        g.gains = (g.words || []).map(() => null);
+        g.timeOverrideSec = null;
       }
       finishTurn('absent');
     }
@@ -1026,9 +1236,15 @@
       render();
     }
     function fillSamples() {
-      state.groups.forEach((g, i) => {
-        if (!(g.name || '').trim()) g.name = SAMPLES[i];
-      });
+      state.groups.forEach((g, i) => { g.name = SAMPLES[i]; });
+      render();
+    }
+    function stepTime(id, dir) {
+      const g = state.groups[id];
+      if (!g) return;
+      const current = usedSecOf(g);
+      g.timeOverrideSec = clampUsedSec((current == null ? ROUND_SEC : current) + dir);
+      state.rankOrder = scoreRows().map((r) => r.idx);
       render();
     }
     function stepScore(id, field, dir) {
@@ -1056,13 +1272,16 @@
       const g = state.groups[id];
       if (!g) return;
       g.manual = null;
+      g.timeOverrideSec = null;
       state.rankOrder = scoreRows().map((r) => r.idx);
       render();
     }
     function copyRank() {
       const lines = scoreRows().map((r) => {
         const c = shownCounts(r.g);
-        return r.rank + '. ' + (r.g.name || '未命名') + '  ' + r.score + '分（對' + c.correct + ' 錯' + c.wrong + ' 跳過' + c.skip + '）';
+        const used = usedSecOf(r.g);
+        const usedText = used == null ? '未計時' : fmt(used * 1000);
+        return r.rank + '. ' + (r.g.name || '未命名') + '  ' + r.score + '分（對' + c.correct + ' 錯' + c.wrong + ' 跳過' + c.skip + ' 用時' + usedText + '）';
       });
       const text = '潮汕旅行之旅 · 動作猜字\n' + lines.join('\n');
       const done = () => toast('已複製成績');
@@ -1103,7 +1322,7 @@
         let cls = '';
         if (i < state.turn) cls = 'done';
         else if (i === state.turn) cls = state.slide === 'timesup' ? 'done on' : 'on';
-        const sc = (i < state.turn || (state.slide === 'timesup' && i === state.turn)) ? '<em>' + scoreOf(g) + '</em>' : '';
+        const sc = (i < state.turn || (state.slide === 'timesup' && i === state.turn)) ? '<em>' + shownCounts(g).correct + '</em>' : '';
         return '<li class="' + cls + '">' + esc(g.name) + sc + '</li>';
       }).join('') + '</ol>';
     }
@@ -1133,41 +1352,36 @@
         esc(topMeta()) + '</div><div class="host"><button type="button" class="hostbtn" data-act="menu" aria-expanded="' +
         (state.menu ? 'true' : 'false') + '">主持</button>' + (state.menu ? menuHtml() : '') + '</div></header>';
     }
-    function coverHtml() {
-      return '<section class="slide center cover"><div class="hero"><div><p class="eyebrow">潮汕旅行之旅</p><h1>動作猜字</h1>' +
-        '<p class="lede">兩位學員做動作，三位學員估字</p></div><div class="seal" aria-hidden="true">潮汕</div></div>' +
-        '<ul class="chips"><li>8 組</li><li>每組 2 分鐘</li><li>10 個字</li></ul>' +
-        '<ul class="chips"><li>香港明星</li><li>電器</li><li>周星馳電影</li><li>成龍電影</li></ul>' +
-        '<div class="row"><button type="button" class="primary xl" data-act="rules">開始</button></div>' +
-        '<button type="button" class="texty" data-act="master">跳過說明，去填組名</button>' +
-        '<p class="nudge">用瀏覽器全螢幕打開。撳畫面、空白鍵或右箭咀去下一頁。</p></section>';
-    }
+    function coverHtml() { return rulesHtml(); }
     function rulesHtml() {
       const rules = [
         '每組兩位學員出嚟做動作，另外三位估係咩字。',
         '做動作唔可以出聲、寫字，亦唔好指住件實物。',
-        '估中一個得 1 分。錯同跳過都係 0 分。',
-        '每組 2 分鐘、10 個字。跳過會去下一題，唔返轉頭。',
-        '時間到會大字顯示「夠鐘」。再撳一下就去下一組。',
-        '八組打完出排名表。撳錯可以喺表度改返分數。'
+        '每組 3 分鐘、10 個字。跳過會去下一題，唔返轉頭。',
+        '答對一題得 1000 分，再加答中嗰刻嘅剩餘秒數。愈快愈高分。',
+        '錯同跳過唔加分。時間到會大字顯示「夠鐘」。',
+        '八組打完按分數排名。同題數就睇邊組更快。'
       ];
-      return '<section class="slide scroll rules"><h2>點玩</h2><ol class="rulelist">' +
+      const names = '<ul class="namepreview">' + state.groups.map((g) => '<li>' + esc(g.name || ('第' + (g.id + 1) + '組')) + '</li>').join('') + '</ul>';
+      return '<section class="slide scroll rules"><p class="eyebrow">潮汕旅行之旅</p><h2>先睇點玩</h2>' +
+        '<p class="hint" style="text-align:center">組名已預先填好，睇完玩法就可以直接抽第一組。</p>' + names +
+        '<ol class="rulelist">' +
         rules.map((t, i) => '<li><b>' + (i + 1) + '</b><span>' + t + '</span></li>').join('') +
         '</ol><p class="callout">做動作嘅兩位望住螢幕睇字幕。估字嘅三位望住佢哋，唔好望螢幕。</p>' +
-        '<div class="row"><button type="button" class="ghost" data-act="cover">返回</button>' +
-        '<button type="button" class="primary" data-act="master">去填組名</button></div></section>';
+        '<div class="row"><button type="button" class="primary xl" data-act="draw">組名已填好，抽第一組</button>' +
+        '<button type="button" class="ghost" data-act="master">改組名</button></div></section>';
     }
     function masterHtml() {
       const fields = state.groups.map((g) =>
         '<label class="field"><span>' + (g.id + 1) + '</span><input data-act="name" data-id="' + g.id +
         '" value="' + esc(g.name) + '" placeholder="第' + (g.id + 1) + '組" maxlength="14" autocomplete="off" spellcheck="false" /></label>'
       ).join('');
-      return '<section class="slide scroll master"><div class="mastergrid"><div><h2>輸入八組組別名</h2>' +
-        '<p class="hint">留空會叫做第 1 組、第 2 組。名可以喺排名表再改。</p><div class="fields">' + fields +
-        '</div><button type="button" class="texty" data-act="samples">用潮汕示例名填空位</button>' +
-        '<div><button type="button" class="texty" data-act="rules">返回說明</button></div></div>' +
+      return '<section class="slide scroll master"><div class="mastergrid"><div><h2>組別名</h2>' +
+        '<p class="hint">已經預先填好。要改先改，唔改就直接抽。留空會叫做第 1 組、第 2 組。</p><div class="fields">' + fields +
+        '</div><button type="button" class="texty" data-act="samples">改用潮汕地名</button>' +
+        '<div><button type="button" class="texty" data-act="rules">返回玩法</button></div></div>' +
         '<aside class="card"><h3>點抽</h3><ul><li>隨機抽一個組做第一組</li><li>之後順住你上面嘅次序</li>' +
-        '<li>去到第 8 組之後，會返去未玩嘅組</li><li>每組 2:00，10 題</li><li>對 = 1 分</li></ul>' +
+        '<li>去到第 8 組之後，會返去未玩嘅組</li><li>每組 3:00，10 題</li><li>分數會計埋答中時嘅剩餘秒數</li></ul>' +
         '<button type="button" class="primary xl" data-act="draw">隨機抽第一組</button>' +
         '<button type="button" class="ghost" data-act="mute">' + (state.sound ? '音效開住' : '音效關咗') + '</button></aside></div></section>';
     }
@@ -1192,7 +1406,7 @@
       const cooling = Date.now() - (state.readyAt || 0) < 450;
       return '<section class="slide ready"><div class="ready-main"><p class="eyebrow">請準備</p><h2 class="gname">' + esc(g.name) +
         '</h2><p class="subhead">兩位同學出嚟，望住螢幕做動作</p><p class="subhead">另外三位估，唔好望螢幕</p>' +
-        '<p class="lede">2:00 · 10 個字</p><div class="row"><button type="button" class="primary xl" data-act="start"' +
+        '<p class="lede">3:00 · 10 個字</p><div class="row"><button type="button" class="primary xl" data-act="start"' +
         (cooling ? ' disabled' : '') + '>開始</button></div>' +
         '<button type="button" class="texty" data-act="ask-skip">呢組唔玩，跳過</button></div>' + stripHtml() + '</section>';
     }
@@ -1221,12 +1435,12 @@
         return '<i class="' + cls + '"></i>';
       }).join('');
       return '<section class="slide play"><div id="timebar" class="timebar"><span id="timefill"></span></div>' +
-        '<div class="timerow"><div><div id="clock" class="clock">2:00</div><div class="q">第 ' + (g.cursor + 1) + ' / 10 題</div></div>' +
-        '<div class="nowplaying">' + esc(g.name) + '</div><div class="pts"><strong id="pts">' + live + '</strong><span>分</span></div></div>' +
+        '<div class="timerow"><div><div id="clock" class="clock">3:00</div><div class="q">第 ' + (g.cursor + 1) + ' / 10 題</div></div>' +
+        '<div class="nowplaying">' + esc(g.name) + '</div><div class="pts"><strong id="pts">' + live + '</strong><span>對</span></div></div>' +
         '<div class="dots">' + dots + '</div><div class="subtitle"><div class="cat ' + catClass(word.cat) + '">' + esc(word.cat) +
         '</div><div id="prompt" class="prompt ' + sizeClass(word.text) + '" data-word="' + esc(word.text) + '">' + esc(word.text) + '</div></div>' +
         lastMarkHtml(g) +
-        '<div class="actions"><button type="button" class="ok" data-act="mark" data-mark="correct"><b>對</b><small>+1</small></button>' +
+        '<div class="actions"><button type="button" class="ok" data-act="mark" data-mark="correct"><b>對</b><small>加時間分</small></button>' +
         '<button type="button" class="bad" data-act="mark" data-mark="wrong"><b>錯</b><small>0 分</small></button>' +
         '<button type="button" class="skip" data-act="mark" data-mark="skip"><b>跳過</b><small>下一題</small></button></div>' +
         '<div class="minor"><button type="button" data-act="undo"' + (g.cursor === 0 ? ' disabled' : '') + '>撤銷上一題</button>' +
@@ -1241,6 +1455,7 @@
       const sub = state.reason === 'time' ? '時間到' : state.reason === 'clear'
         ? ('十個字用完' + (state.leftAtEnd > 0 ? ' · 仲剩 ' + fmt(state.leftAtEnd) : ''))
         : '呢組未玩，計 0 分';
+      const timeNote = state.reason === 'absent' ? '' : ('用時 ' + fmt(g.usedMs || 0));
       const unanswered = Math.max(0, (g.words || []).length - c.correct - c.wrong - c.skip);
       const bits = ['對 ' + c.correct, '錯 ' + c.wrong, '跳過 ' + c.skip];
       if (state.reason !== 'absent' && unanswered) bits.push('未答 ' + unanswered);
@@ -1249,7 +1464,7 @@
       const nextText = nextIdx == null ? '睇排名表' : ('下一組 · ' + state.groups[nextIdx].name);
       return '<section class="slide timesup"><div class="timesup" data-act="advance"><p class="who">' + esc(g.name) + '</p>' +
         '<div class="stamp ' + esc(state.reason) + '" role="alert">' + headline + '</div><p class="subhead">' + sub + '</p>' +
-        '<p class="bigscore">' + c.correct + ' 分</p><p class="break">' + bits.join(' · ') + '</p>' +
+        '<p class="bigscore">' + scoreOf(g) + ' 分</p><p class="break">' + bits.concat(timeNote).filter(Boolean).join(' · ') + '</p>' +
         '<div class="row"><button type="button" class="primary xl" data-act="advance">' + esc(nextText) + '</button></div>' +
         (canUndo ? '<button type="button" class="texty" data-act="undo">撤銷上一題，繼續計時</button>' : '') +
         '<p class="tap">撳一下就去下一組</p></div>' + stripHtml() + '</section>';
@@ -1269,8 +1484,14 @@
           orderLabel,
           g.words.length ? ('答咗 ' + answered + ' 題') : '未有題目',
           g.manual ? '已手動改分' : '',
+          g.timeOverrideSec != null ? '已改用時' : '',
           sum > 10 ? '對＋錯＋跳過多過 10' : ''
         ].filter(Boolean).join(' · ');
+        const used = usedSecOf(g);
+        const usedLabel = used == null ? '—' : fmt(used * 1000);
+        const timeStep = '<div class="stepper"><button type="button" class="step" data-act="step-time" data-id="' + g.id +
+          '" data-dir="-5" aria-label="減少用時">−</button><b class="timelabel">' + usedLabel + '</b><button type="button" class="step" data-act="step-time" data-id="' + g.id +
+          '" data-dir="5" aria-label="增加用時">+</button></div>';
         const log = g.words.length ? '<details><summary>睇題目紀錄</summary><ol class="log">' + g.words.map((w, i) => {
           const m = g.marks[i];
           const label = m === 'correct' ? '對' : m === 'wrong' ? '錯' : m === 'skip' ? '跳過' : '未答';
@@ -1280,15 +1501,16 @@
           '" data-field="' + field + '" data-dir="-1" aria-label="減少">−</button><input type="number" min="0" max="10" step="1" data-field="' +
           field + '" data-id="' + g.id + '" value="' + c[field] + '" /><button type="button" class="step" data-act="step" data-id="' + g.id +
           '" data-field="' + field + '" data-dir="1" aria-label="增加">+</button></div>';
-        const restore = g.manual ? '<button type="button" class="texty" data-act="clear-manual" data-id="' + g.id + '">還原遊戲紀錄</button>' : '';
+        const restore = (g.manual || g.timeOverrideSec != null) ? '<button type="button" class="texty" data-act="clear-manual" data-id="' + g.id + '">還原遊戲紀錄</button>' : '';
         return '<tr class="r' + r.rank + '"><td><span class="badge">' + rankLabel(r.rank) + '</span></td><td class="namecell">' +
           '<input data-act="rank-name" data-id="' + g.id + '" value="' + esc(g.name) + '" maxlength="14" autocomplete="off" spellcheck="false" />' +
           '<div class="meta ' + (sum > 10 ? 'warn' : '') + '"><span>' + esc(note) + '</span>' + restore + log + '</div></td><td>' +
-          stepper('correct') + '</td><td>' + stepper('wrong') + '</td><td>' + stepper('skip') + '</td><td class="points">' + c.correct + '</td></tr>';
+          stepper('correct') + '</td><td>' + stepper('wrong') + '</td><td>' + stepper('skip') + '</td><td>' + timeStep +
+          '</td><td class="points">' + r.score + '</td></tr>';
       }).join('');
-      return '<section class="slide scroll rank"><div class="rankhead"><div><h2>排名表</h2><p>改「對／錯／跳過」或者組名。名次睇「對」，改完會即刻重新排。</p></div></div>' +
+      return '<section class="slide scroll rank"><div class="rankhead"><div><h2>排名表</h2><p>分數 = 答對 × 1000 + 答中當時嘅剩餘秒數。同題數，愈快排愈前。用時每次加減 5 秒。</p></div></div>' +
         '<div class="champ" id="champ">' + esc(champPlain()) + '</div><div class="tablewrap"><table class="board"><thead><tr>' +
-        '<th>名次</th><th class="name">組別</th><th>對</th><th>錯</th><th>跳過</th><th>分數</th></tr></thead><tbody>' +
+        '<th>名次</th><th class="name">組別</th><th>對</th><th>錯</th><th>跳過</th><th>用時</th><th>分數</th></tr></thead><tbody>' +
         rows + '</tbody></table></div><div class="rankactions"><button type="button" class="ghost" data-act="copy">複製成績</button>' +
         '<button type="button" class="ghost" data-act="ask-reset">重新由頭</button></div></section>';
     }
@@ -1349,7 +1571,7 @@
       if (name === 'mute') { state.sound = !state.sound; render(); return; }
       if (name === 'fullscreen') { toggleFull(); return; }
       if (name === 'ask-reset') {
-        const dirty = state.order.length || state.groups.some((g) => (g.name || '').trim()) || state.slide === 'rank';
+        const dirty = state.order.length || state.slide === 'rank' || state.slide === 'master' || state.slide === 'draw';
         if (!dirty) { doReset(); return; }
         state.modal = { text: '清除全部組名同成績，由頭再嚟？', action: 'reset' };
         render();
@@ -1369,6 +1591,7 @@
       if (name === 'modal-no') { state.modal = null; render(); return; }
       if (name === 'modal-yes') { confirmModal(); return; }
       if (name === 'step') { stepScore(+el.dataset.id, el.dataset.field, +el.dataset.dir); return; }
+      if (name === 'step-time') { stepTime(+el.dataset.id, +el.dataset.dir); return; }
       if (name === 'clear-manual') { clearManual(+el.dataset.id); return; }
       if (name === 'copy') { copyRank(); return; }
     }
@@ -1388,9 +1611,7 @@
         render();
         return;
       }
-      if (state.slide === 'cover') act('rules');
-      else if (state.slide === 'rules') act('master');
-      else if (state.slide === 'timesup') act('advance');
+      if (state.slide === 'timesup') act('advance');
     });
     document.body.addEventListener('input', (e) => {
       const t = e.target;
@@ -1439,14 +1660,9 @@
         advance();
         return;
       }
-      if ((e.key === 'ArrowRight' || e.key === ' ') && !onButton) {
-        if (state.slide === 'cover') act('rules');
-        else if (state.slide === 'rules') act('master');
-        return;
-      }
+      if ((e.key === 'ArrowRight' || e.key === ' ') && !onButton) return;
       if (e.key === 'ArrowLeft') {
-        if (state.slide === 'rules') act('cover');
-        else if (state.slide === 'master') act('rules');
+        if (state.slide === 'master') act('rules');
         else if (state.slide === 'draw') act('back-master');
         return;
       }
@@ -1477,7 +1693,7 @@
 
     window.__game = {
       get state() { return state; },
-      startPlay, mark, advance, deal, undo, scoreOf, shownCounts, patternFor, finishTurn
+      startPlay, mark, advance, deal, undo, scoreOf, shownCounts, bonusSeconds, usedSecOf, patternFor, finishTurn, burstStars
     };
   </script>
 </body>

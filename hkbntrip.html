@@ -207,7 +207,7 @@
       gap: 8px;
     }
     .gamecard label, .seatgrid label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 800; color: var(--cream-dim); }
-    .gamecard input, .seatgrid input {
+    .gamecard input, .seatgrid input, .seatgrid select {
       width: 100%;
       font-size: 20px;
       font-weight: 900;
@@ -216,6 +216,11 @@
       padding: 6px 10px;
       background: #fff;
       color: var(--cream);
+    }
+    .seatgrid select {
+      appearance: none;
+      padding-right: 34px;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23c2185b' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center / 12px 8px;
     }
     .seatgrid { display: grid; grid-template-columns: 1.4fr .8fr; gap: 8px; }
     .gamecard .row { justify-content: flex-start; margin-top: 4px; }
@@ -1926,11 +1931,22 @@
         '<button type="button" class="ghost" data-act="award-list">揀另一個遊戲</button>' +
         '<button type="button" class="primary" data-act="award-back">返回</button></div></section>';
     }
+    function groupChoices(selected) {
+      const names = [];
+      state.groups.forEach((g) => {
+        const name = (g.name || '').trim() || ('第' + (g.id + 1) + '組');
+        if (!names.includes(name)) names.push(name);
+      });
+      if (selected && !names.includes(selected)) names.unshift(selected);
+      return '<option value="">未揀</option>' + names.map((name) =>
+        '<option value="' + esc(name) + '"' + (name === selected ? ' selected' : '') + '>' + esc(name) + '</option>'
+      ).join('');
+    }
     function gamesetHtml() {
       ensureGames();
       const cards = state.games.map((g) => {
         const seat = (key, label) => '<div class="seatgrid"><label>' + label +
-          '<input data-act="game-who" data-id="' + g.id + '" data-seat="' + key + '" maxlength="24" placeholder="得獎組" value="' + esc(g[key + 'Name']) + '" /></label><label>' + label + '獎金' +
+          '<select data-act="game-who" data-id="' + g.id + '" data-seat="' + key + '">' + groupChoices(g[key + 'Name']) + '</select></label><label>' + label + '獎金' +
           '<input data-act="game-amt" data-id="' + g.id + '" data-seat="' + key + '" inputmode="numeric" maxlength="7" placeholder="金額" value="' + (g[key] ? g[key] : '') + '" /></label></div>';
         return '<article class="gamecard"><label>遊戲名稱<input data-act="game-name" data-id="' + g.id + '" maxlength="24" placeholder="遊戲名稱" value="' + esc(g.name) + '" /></label>' +
           seat('gold', '冠軍') + seat('silver', '亞軍') + seat('bronze', '季軍') +
@@ -2063,11 +2079,10 @@
           if (champ) champ.textContent = champPlain();
         }
       }
-      if (t.dataset.act === 'game-name' || t.dataset.act === 'game-who' || t.dataset.act === 'game-amt') {
+      if (t.dataset.act === 'game-name' || t.dataset.act === 'game-amt') {
         const g = gameById(t.dataset.id);
         if (!g) return;
         if (t.dataset.act === 'game-name') g.name = t.value.slice(0, 24);
-        else if (t.dataset.act === 'game-who') g[t.dataset.seat + 'Name'] = t.value.slice(0, 24);
         else g[t.dataset.seat] = clampPrize(t.value);
         save();
       }
@@ -2075,9 +2090,15 @@
     document.body.addEventListener('change', (e) => {
       const t = e.target;
       if (t.dataset && t.dataset.field) commitScore(+t.dataset.id, t.dataset.field, t.value);
+      if (t.dataset && t.dataset.act === 'game-who') {
+        const g = gameById(t.dataset.id);
+        if (!g) return;
+        g[t.dataset.seat + 'Name'] = t.value.slice(0, 24);
+        save();
+      }
     });
     document.addEventListener('keydown', (e) => {
-      const typing = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
+      const typing = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT');
       if (typing) {
         if (e.key === 'Enter') e.target.blur();
         return;

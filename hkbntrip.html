@@ -148,7 +148,7 @@
     }
     .namepreview { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; list-style: none; padding: 0; margin: 14px auto 0; width: min(920px, 100%); }
     .row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 22px; }
-    .primary, .ok, .bad, .skip {
+    .primary, button.ok, button.bad, button.skip {
       border: 0;
       border-radius: 16px;
       font-weight: 900;
@@ -162,7 +162,7 @@
       font-size: 22px;
     }
     .primary.xl { min-height: 76px; font-size: 28px; padding: 14px 32px; }
-    .primary:active, .ok:active, .bad:active, .skip:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(194, 24, 91, .28); }
+    .primary:active, button.ok:active, button.bad:active, button.skip:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(194, 24, 91, .28); }
     .ghost { border-radius: 14px; }
     .texty, .minor button {
       background: none;
@@ -309,7 +309,7 @@
     .pts strong { font-size: clamp(42px, 6vh, 72px); line-height: .9; color: var(--gold-2); }
     .pts span { display: block; color: var(--muted); font-weight: 800; }
     .dots { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
-    .dot { width: 12px; height: 12px; border-radius: 99px; background: rgba(92, 35, 72, .18); }
+    .dot { width: 12px; height: 12px; border-radius: 99px; background: rgba(92, 35, 72, .18); box-shadow: none; flex: none; }
     .dot.correct { background: var(--green); }
     .dot.wrong { background: var(--red); }
     .dot.skip { background: #e39b2b; }
@@ -369,9 +369,9 @@
     .actions .ok { flex: 1.2; }
     .actions b { font-size: 40px; letter-spacing: .14em; }
     .actions small { margin-top: 6px; font-size: 14px; font-weight: 800; letter-spacing: .08em; opacity: .85; }
-    .ok { background: var(--green); color: white; box-shadow: 0 6px 0 #0e6a40; }
-    .bad { background: var(--red); color: white; box-shadow: 0 6px 0 #8d241c; }
-    .skip { background: #ffd23a; color: #6a4300; box-shadow: 0 6px 0 #d9a20a; }
+    button.ok { background: var(--green); color: white; box-shadow: 0 6px 0 #0e6a40; }
+    button.bad { background: var(--red); color: white; box-shadow: 0 6px 0 #8d241c; }
+    button.skip { background: #ffd23a; color: #6a4300; box-shadow: 0 6px 0 #d9a20a; }
     .minor { display: flex; justify-content: center; align-items: center; gap: 18px; min-height: 34px; }
     .minor .keys { color: var(--muted); font-size: 13px; font-weight: 700; }
     .strip { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 8px 0 0; }

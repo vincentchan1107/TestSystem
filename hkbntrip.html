@@ -1280,10 +1280,13 @@
       finishTurn('absent');
     }
     function doReset() {
+      const names = state.groups.map((g) => (g.name || '').trim());
       stopLoops();
       drawToken += 1;
-      try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
       state = fresh();
+      state.groups.forEach((g, i) => {
+        if (names[i]) g.name = names[i];
+      });
       render();
     }
     function fillSamples() {
@@ -1637,7 +1640,7 @@
       if (name === 'ask-reset') {
         const dirty = state.order.length || state.slide === 'rank' || state.slide === 'master' || state.slide === 'draw';
         if (!dirty) { doReset(); return; }
-        state.modal = { text: '清除全部組名同成績，由頭再嚟？', action: 'reset' };
+        state.modal = { text: '清除成績同進度，由頭再嚟？組名會保留。', action: 'reset' };
         render();
         return;
       }

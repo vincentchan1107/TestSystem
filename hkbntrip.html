@@ -848,36 +848,14 @@
       }
       return null;
     }
-    function recordedGains(g) {
-      const gains = [];
-      (g.marks || []).forEach((m, i) => {
-        if (m === 'correct' && g.gains && g.gains[i] != null) gains.push(g.gains[i]);
-      });
-      return gains;
+    function leftSeconds(g) {
+      if (!g) return 0;
+      if (g.timeOverrideSec != null) return Math.max(0, ROUND_SEC - clampUsedSec(g.timeOverrideSec));
+      if (g.leftMs != null) return clampUsedSec(Math.ceil(g.leftMs / 1000));
+      if (g.usedMs != null) return Math.max(0, ROUND_SEC - clampUsedSec(Math.round(g.usedMs / 1000)));
+      return 0;
     }
-    function bonusSeconds(g) {
-      const correct = shownCounts(g).correct;
-      if (correct <= 0) return 0;
-      const gains = recordedGains(g);
-      if (g.timeOverrideSec != null && g.usedMs != null && gains.length) {
-        const baseUsed = clampUsedSec(Math.round(g.usedMs / 1000));
-        const delta = clampUsedSec(g.timeOverrideSec) - baseUsed;
-        const kept = gains.slice(0, Math.min(gains.length, correct));
-        const extra = Math.max(0, correct - gains.length);
-        const pad = g.leftMs == null ? 0 : Math.max(0, Math.ceil(g.leftMs / 1000));
-        return Math.max(0, kept.reduce((a, b) => a + b, 0) - delta * kept.length + extra * Math.max(0, pad - delta));
-      }
-      if (g.timeOverrideSec != null) {
-        return correct * Math.max(0, ROUND_SEC - clampUsedSec(g.timeOverrideSec));
-      }
-      if (!gains.length) {
-        const left = g.leftMs == null ? 0 : Math.max(0, Math.ceil(g.leftMs / 1000));
-        return correct * left;
-      }
-      if (correct < gains.length) return gains.slice(0, correct).reduce((a, b) => a + b, 0);
-      const pad = g.leftMs == null ? 0 : Math.max(0, Math.ceil(g.leftMs / 1000));
-      return gains.reduce((a, b) => a + b, 0) + (correct - gains.length) * pad;
-    }
+    function bonusSeconds(g) { return leftSeconds(g) * 5; }
     function scoreOf(g) { return shownCounts(g).correct * 1000 + bonusSeconds(g); }
     function currentGroup() {
       const idx = state.order[state.turn];
@@ -1236,6 +1214,8 @@
       if (resume) {
         state.reason = '';
         state.slide = 'play';
+        g.usedMs = null;
+        g.leftMs = null;
         state.running = true;
         state.deadline = Date.now() + Math.max(0, state.leftAtEnd);
         state.lastSec = Math.ceil(Math.max(0, state.leftAtEnd) / 1000);
@@ -1512,7 +1492,7 @@
         '二位組員負責去表達，兩位組員去估文字意思。',
         '可以用英文解釋，或者做動作。唔可以講任何中文，亦唔好指住件實物。',
         '每組 3 分鐘、10 個字。跳過會去下一題，唔返轉頭。',
-        '答對一題得 1000 分，再加答中嗰刻嘅剩餘秒數。愈快愈高分。',
+        '答對一題得 1000 分。3 分鐘有 180 秒，剩低每一秒加 5 分。',
         '錯同跳過唔加分。時間到會大字顯示「夠鐘」。',
         '八組打完按分數排名。同題數就睇邊組更快。'
       ];
@@ -1536,7 +1516,7 @@
         (state.masterBack && state.masterBack.slide && state.masterBack.slide !== 'rules' ? '返回' : '返回玩法') +
         '</button></div></div>' +
         '<aside class="card"><h3>點抽</h3><ul><li>隨機抽一個組做第一組</li><li>之後順住你上面嘅次序</li>' +
-        '<li>去到第 8 組之後，會返去未玩嘅組</li><li>每組 3:00，10 題</li><li>分數會計埋答中時嘅剩餘秒數</li></ul>' +
+        '<li>去到第 8 組之後，會返去未玩嘅組</li><li>每組 3:00，10 題</li><li>答對每題 1000 分，剩低每一秒加 5 分</li></ul>' +
         '<button type="button" class="primary xl" data-act="draw">隨機抽第一組</button>' +
         '<button type="button" class="ghost" data-act="mute">' + (state.sound ? '音效開住' : '音效關咗') + '</button></aside></div></section>';
     }
@@ -1599,7 +1579,7 @@
         '<div class="subtitle"><div class="cat ' + catClass(word.cat) + '">' + esc(word.cat) +
         '</div><div id="prompt" class="prompt ' + sizeClass(word.text) + '" data-word="' + esc(word.text) + '">' + esc(word.text) + '</div></div>' +
         lastMarkHtml(g) +
-        '<div class="actions"><button type="button" class="ok" data-act="mark" data-mark="correct"><b>對</b><small>加時間分</small></button>' +
+        '<div class="actions"><button type="button" class="ok" data-act="mark" data-mark="correct"><b>對</b><small>1000 分</small></button>' +
         '<button type="button" class="bad" data-act="mark" data-mark="wrong"><b>錯</b><small>0 分</small></button>' +
         '<button type="button" class="skip" data-act="mark" data-mark="skip"><b>跳過</b><small>下一題</small></button></div>' +
         '<div class="minor"><button type="button" data-act="undo"' + (g.cursor === 0 ? ' disabled' : '') + '>撤銷上一題</button>' +
@@ -1674,7 +1654,7 @@
         ? (state.rankBack.slide === 'play'
           ? '計時暫停咗。呢度係打到而家嘅名次，未玩完嘅組都會計入已答中嘅題。'
           : '呢度係打到而家嘅名次，遊戲未結束。')
-        : '分數 = 答對 × 1000 + 答中當時嘅剩餘秒數。同題數，愈快排愈前。用時每次加減 5 秒。';
+        : '分數 = 答對 × 1000 + 剩低秒數 × 5。用時每次加減 5 秒。';
       return '<section class="slide scroll rank"><div class="rankhead"><div><h2>' + (live ? '現時排名' : '排名表') + '</h2><p>' + blurb + '</p></div></div>' +
         '<div class="champ" id="champ">' + esc(champPlain()) + '</div><div class="tablewrap"><table class="board"><thead><tr>' +
         '<th>名次</th><th class="name">組別</th><th>對</th><th>錯</th><th>跳過</th><th>用時</th><th>分數</th></tr></thead><tbody>' +

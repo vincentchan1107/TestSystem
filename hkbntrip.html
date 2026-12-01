@@ -123,7 +123,6 @@
     h1 { font-size: clamp(64px, 9vw, 132px); line-height: .95; letter-spacing: .08em; font-weight: 900; }
     h2 { font-size: clamp(32px, 4vw, 52px); letter-spacing: .06em; font-weight: 900; }
     .eyebrow { letter-spacing: .42em; font-weight: 800; color: var(--gold); font-size: 15px; }
-    .eyebrow.event { letter-spacing: .08em; font-size: clamp(18px, 2vw, 26px); }
     .lede { margin-top: 8px; font-size: clamp(20px, 2.4vw, 32px); color: var(--cream-dim); font-weight: 700; }
     .hero { display: flex; align-items: center; justify-content: center; gap: 36px; }
     .seal {
@@ -1436,7 +1435,7 @@
         '八組打完按分數排名。同題數就睇邊組更快。'
       ];
       const names = '<ul class="namepreview">' + state.groups.map((g) => '<li>' + esc(g.name || ('第' + (g.id + 1) + '組')) + '</li>').join('') + '</ul>';
-      return '<section class="slide scroll rules"><p class="eyebrow event">香港寬頻 x Achiever 再爆數 潮汕慶功之旅</p><h2>先睇點玩</h2>' +
+      return '<section class="slide scroll rules"><h2>先睇點玩</h2>' +
         '<p class="hint" style="text-align:center">組名已預先填好，睇完玩法就可以直接抽第一組。</p>' + names +
         '<ol class="rulelist">' +
         rules.map((t, i) => '<li><b>' + (i + 1) + '</b><span>' + t + '</span></li>').join('') +

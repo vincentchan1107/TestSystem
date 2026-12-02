@@ -755,7 +755,15 @@
     .circlewrap, .lasershot { display: flex; align-items: center; gap: 8px; }
     .gunhand { height: min(210px, 32vh); width: auto; display: block; }
     .gunpic { height: min(390px, 50vh); width: auto; display: block; }
-    .victimpic { height: min(190px, 28vh); width: auto; display: block; }
+    .victimpic { height: min(190px, 28vh); width: auto; display: block; position: relative; z-index: 1; }
+    .victimwrap { position: relative; display: block; }
+    .angel {
+      position: absolute; z-index: 0; left: 50%; top: 28%;
+      font-size: min(168px, 26vh); line-height: 1;
+      transform: translate(-50%, 18%);
+      opacity: 0; pointer-events: none;
+      animation: ascend 2.1s ease forwards 1.45s;
+    }
     .lasershot { position: relative; }
     .laser {
       width: min(220px, 28vw); height: 5px; margin: 0 6px; border-radius: 99px;
@@ -802,14 +810,21 @@
     @keyframes zap { to { transform: scaleX(1); } }
     @keyframes struck { 40% { transform: translateX(10px); } 100% { transform: none; filter: drop-shadow(0 0 10px #ff2d4a); } }
     @keyframes outpop { to { transform: rotate(-14deg) scale(1); } }
+    @keyframes ascend {
+      0% { opacity: 0; transform: translate(-50%, 28%); }
+      22% { opacity: 1; transform: translate(-50%, -35%); }
+      48% { opacity: 1; transform: translate(-50%, -135%); }
+      100% { opacity: 0; transform: translate(-50%, -185%); }
+    }
     @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) {
       .prompt, .count-num, .clock.danger, .stamp.time, .floaty, .starbit, #fx.flash::before,
       .lamps i, .marquee-track, body.hurry #stage, .place.gold, .place.silver, .trophy, .cup i,
-      .laser, .victim, .outmark, .rpsboard .badge, .hop { animation: none; transition: none; }
+      .laser, .victim, .outmark, .rpsboard .badge, .hop, .angel { animation: none; transition: none; }
       .laser { transform: none; }
       .outmark { transform: rotate(-14deg) scale(1); }
       .rpsboard .badge { transform: scale(1); }
+      .angel { opacity: .8; transform: translate(-50%, -115%); }
     }
   </style>
 </head>
@@ -2060,7 +2075,9 @@
           '<img class="gunhand" src="gun-finger.png" alt=""><i class="laser"></i>' +
           '<div class="ringpic"><img src="gun-circle.png" alt=""><b class="hop" id="hop">1</b></div></div></div>';
       } else if (scene === 2) {
-        stage = '<div class="lasershot"><img class="gunhand" src="gun-finger.png" alt=""><i class="laser"></i><img class="victimpic victim" src="gun-kid.png" alt=""><b class="outmark">OUT</b></div>';
+        stage = '<div class="lasershot"><img class="gunhand" src="gun-finger.png" alt=""><i class="laser"></i>' +
+          '<span class="victimwrap"><span class="angel" aria-hidden="true">👼</span><img class="victimpic victim" src="gun-kid.png" alt=""></span>' +
+          '<b class="outmark">OUT</b></div>';
       } else {
         stage = '<div class="rpsboard"><img class="rpspic" src="gun-rps.png" alt="">' +
           '<span class="badge b1">冠</span><span class="badge b2">亞</span><span class="badge b3">季</span></div>';
@@ -2076,7 +2093,7 @@
       clearTimeout(gunTimer);
       gunTimer = 0;
       if (state.slide !== 'gun') return;
-      const beats = [3600, 6800, 3400, 4200];
+      const beats = [3600, 6800, 5600, 4200];
       const scene = ((Number(state.gunScene) || 0) % 4 + 4) % 4;
       gunTimer = setTimeout(() => {
         if (state.slide !== 'gun') return;

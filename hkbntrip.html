@@ -777,9 +777,9 @@
     .victimpic { height: min(190px, 28vh); width: auto; display: block; position: relative; z-index: 1; }
     .victimwrap { position: relative; display: block; }
     .angel {
-      position: absolute; z-index: 0; left: 50%; top: 28%;
-      font-size: min(168px, 26vh); line-height: 1;
-      transform: translate(-50%, 18%);
+      position: absolute; z-index: 0; left: 50%; top: 34%;
+      height: min(101px, 15.6vh); width: auto; display: block;
+      transform: translate(-50%, 28%);
       opacity: 0; pointer-events: none;
       animation: ascend 2.1s ease forwards 1.45s;
     }
@@ -2099,7 +2099,7 @@
           '<div class="ringpic"><img src="gun-circle.png" alt=""><b class="hop" id="hop">1</b></div></div></div>';
       } else if (scene === 2) {
         stage = '<div class="lasershot"><img class="gunhand" src="gun-finger.png" alt=""><i class="laser"></i>' +
-          '<span class="victimwrap"><span class="angel" aria-hidden="true">👼</span><img class="victimpic victim" src="gun-kid.png" alt=""></span>' +
+          '<span class="victimwrap"><img class="angel" src="gun-angel.png" alt=""><img class="victimpic victim" src="gun-kid.png" alt=""></span>' +
           '<b class="outmark">OUT</b></div>';
       } else {
         stage = '<div class="rpsboard"><img class="rpspic" src="gun-rps.png" alt="">' +

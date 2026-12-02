@@ -773,18 +773,25 @@
       transform: rotate(-14deg) scale(0);
       animation: outpop .35s ease forwards 1.05s;
     }
-    .countshow { position: relative; width: 180px; height: 180px; }
-    .countshow span {
-      position: absolute; inset: 0; display: grid; place-items: center;
-      font-size: 140px; font-weight: 900; color: var(--gold-2); opacity: 0;
-      animation: ticknum 5s linear infinite;
+    .follow { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .followring { display: flex; align-items: center; }
+    .followring .gunhand { height: min(150px, 22vh); }
+    .followring .laser { width: 42px; animation: none; transform: none; }
+    .ringpic { position: relative; height: min(320px, 42vh); }
+    .ringpic img { height: 100%; width: auto; display: block; }
+    .hop {
+      position: absolute; z-index: 2;
+      width: 48px; height: 48px; margin: -24px 0 0 -24px;
+      border-radius: 50%; background: #c2185b; color: #fff;
+      display: grid; place-items: center;
+      font-size: 22px; font-weight: 900; line-height: 1;
+      box-shadow: 0 0 0 4px #fff, 0 0 14px rgba(194, 24, 91, .45);
+      left: 15.2%; top: 54.4%;
+      transition: left .22s linear, top .22s linear;
     }
-    .countshow span:nth-child(2) { animation-delay: 1s; }
-    .countshow span:nth-child(3) { animation-delay: 2s; }
-    .countshow span:nth-child(4) { animation-delay: 3s; }
-    .countshow span:nth-child(5) { animation-delay: 4s; }
-    .called { font-size: clamp(28px, 4vw, 42px); font-weight: 900; }
-    .called b { color: var(--gold-2); font-size: 1.4em; }
+    .hop.land { background: #ff2d4a; transform: scale(1.12); }
+    .called { font-size: clamp(22px, 3vw, 34px); font-weight: 900; }
+    .called b { color: var(--gold-2); font-size: 1.35em; }
     .rpsboard { position: relative; display: inline-block; line-height: 0; }
     .rpspic { height: min(360px, 46vh); width: auto; display: block; }
     .rpsboard .badge { position: absolute; animation: popin .35s ease forwards .35s; transform: scale(0); }
@@ -795,22 +802,14 @@
     @keyframes zap { to { transform: scaleX(1); } }
     @keyframes struck { 40% { transform: translateX(10px); } 100% { transform: none; filter: drop-shadow(0 0 10px #ff2d4a); } }
     @keyframes outpop { to { transform: rotate(-14deg) scale(1); } }
-    @keyframes ticknum {
-      0% { opacity: 0; transform: scale(1.25); }
-      5% { opacity: 1; transform: scale(1); }
-      18% { opacity: 1; }
-      20%, 100% { opacity: 0; transform: scale(.85); }
-    }
     @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) {
       .prompt, .count-num, .clock.danger, .stamp.time, .floaty, .starbit, #fx.flash::before,
       .lamps i, .marquee-track, body.hurry #stage, .place.gold, .place.silver, .trophy, .cup i,
-      .laser, .victim, .outmark, .countshow span, .rpsboard .badge { animation: none; }
+      .laser, .victim, .outmark, .rpsboard .badge, .hop { animation: none; transition: none; }
       .laser { transform: none; }
       .outmark { transform: rotate(-14deg) scale(1); }
       .rpsboard .badge { transform: scale(1); }
-      .countshow span { opacity: 0; }
-      .countshow span:last-child { opacity: 1; transform: none; }
     }
   </style>
 </head>
@@ -973,6 +972,7 @@
     let markAt = 0;
     let lastStep = { t: 0, id: -1, field: '' };
     let gunTimer = 0;
+    let hopTimer = 0;
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, (ch) => ({
@@ -2048,7 +2048,7 @@
       const scene = ((Number(state.gunScene) || 0) % 4 + 4) % 4;
       const caps = [
         '16 人圍成一圈，用手指槍互指',
-        '其中一人講 15 至 20，然後倒數',
+        '叫咗 18，跟住被指嘅人，順手指一路數到 18',
         '由 1 數到目標數字，最後一個被激光射中，出局',
         '淨返 3 人，包剪揼分冠、亞、季'
       ];
@@ -2056,7 +2056,9 @@
       if (scene === 0) {
         stage = '<div class="circlewrap"><img class="gunhand" src="gun-finger.png" alt=""><i class="laser short"></i><img class="gunpic" src="gun-circle.png" alt=""></div>';
       } else if (scene === 1) {
-        stage = '<div><p class="called">叫咗 <b>18</b></p><div class="countshow" aria-hidden="true"><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div></div>';
+        stage = '<div class="follow"><p class="called">叫咗 <b>18</b></p><div class="followring">' +
+          '<img class="gunhand" src="gun-finger.png" alt=""><i class="laser"></i>' +
+          '<div class="ringpic"><img src="gun-circle.png" alt=""><b class="hop" id="hop">1</b></div></div></div>';
       } else if (scene === 2) {
         stage = '<div class="lasershot"><img class="gunhand" src="gun-finger.png" alt=""><i class="laser"></i><img class="victimpic victim" src="gun-kid.png" alt=""><b class="outmark">OUT</b></div>';
       } else {
@@ -2074,13 +2076,42 @@
       clearTimeout(gunTimer);
       gunTimer = 0;
       if (state.slide !== 'gun') return;
-      const beats = [3600, 5200, 3400, 4200];
+      const beats = [3600, 6800, 3400, 4200];
       const scene = ((Number(state.gunScene) || 0) % 4 + 4) % 4;
       gunTimer = setTimeout(() => {
         if (state.slide !== 'gun') return;
         state.gunScene = (scene + 1) % 4;
         render();
       }, beats[scene]);
+      armHop();
+    }
+    function armHop() {
+      clearInterval(hopTimer);
+      hopTimer = 0;
+      const scene = ((Number(state.gunScene) || 0) % 4 + 4) % 4;
+      const el = document.getElementById('hop');
+      if (state.slide !== 'gun' || scene !== 1 || !el) return;
+      const spots = [[15.2, 54.4], [29.4, 19.2], [65.2, 14.9], [87.8, 47.7], [75.1, 82.6], [35.6, 84]];
+      const place = (n) => {
+        const spot = spots[(n - 1) % spots.length];
+        el.style.left = spot[0] + '%';
+        el.style.top = spot[1] + '%';
+        el.textContent = String(n);
+        el.classList.toggle('land', n === 18);
+      };
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        place(18);
+        return;
+      }
+      let n = 0;
+      const step = () => {
+        if (!el.isConnected) { clearInterval(hopTimer); hopTimer = 0; return; }
+        n += 1;
+        place(n);
+        if (n >= 18) { clearInterval(hopTimer); hopTimer = 0; }
+      };
+      step();
+      hopTimer = setInterval(step, 320);
     }
     function viewHtml() {
       switch (state.slide) {
@@ -2107,7 +2138,7 @@
       if (state.slide !== 'play') document.body.classList.remove('hurry');
       if (state.slide === 'play') paintTime(Math.max(0, state.deadline - Date.now()));
       if (state.slide === 'gun') armGun();
-      else { clearTimeout(gunTimer); gunTimer = 0; }
+      else { clearTimeout(gunTimer); gunTimer = 0; clearInterval(hopTimer); hopTimer = 0; }
       save();
     }
 

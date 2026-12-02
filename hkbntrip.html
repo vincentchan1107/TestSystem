@@ -111,7 +111,21 @@
       text-align: left;
       box-shadow: 0 18px 40px rgba(194, 24, 91, .18);
     }
-    .menu button { border-radius: 12px; text-align: left; }
+    .menu button { border-radius: 12px; text-align: left; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+    .menu button:hover, .menu button:focus-visible {
+      background: #ff4f93;
+      color: #fff;
+      border-color: #ff4f93;
+    }
+    .pack { display: flex; flex-direction: column; gap: 6px; }
+    .packbtn { display: flex; justify-content: space-between; align-items: center; }
+    .packbtn::after { content: "▸"; }
+    .packbtn[aria-expanded="true"]::after { content: "▾"; }
+    .packlist {
+      display: flex; flex-direction: column; gap: 6px;
+      margin-left: 10px; padding-left: 10px;
+      border-left: 3px solid rgba(255, 79, 147, .35);
+    }
     .menu .keys { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
     .view { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
     .slide { flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -988,6 +1002,7 @@
     let lastStep = { t: 0, id: -1, field: '' };
     let gunTimer = 0;
     let hopTimer = 0;
+    let packOpen = false;
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, (ch) => ({
@@ -1781,14 +1796,16 @@
       const endBtn = inGame ? '<button type="button" data-act="ask-rank">結束並睇排名</button>' : '';
       const backBtn = state.rankBack ? '<button type="button" data-act="resume-rank">返去繼續</button>' : '';
       const nameBtn = state.slide === 'master' ? '' : '<button type="button" data-act="master">改組名</button>';
-      const clipBtn = state.slide === 'clip' ? '' : '<button type="button" data-act="clip">雞腸動作堂</button>';
-      const gunBtn = state.slide === 'gun' ? '' : '<button type="button" data-act="gun">善良的槍</button>';
       const setBtn = state.slide === 'gameset' ? '' : '<button type="button" data-act="gameset">遊戲設定</button>';
       const awardBtn = state.slide === 'award' ? '' : '<button type="button" data-act="award">頒獎</button>';
+      const pack = '<div class="pack"><button type="button" class="packbtn" data-act="pack" aria-expanded="' +
+        (packOpen ? 'true' : 'false') + '">遊戲合集</button>' +
+        (packOpen ? '<div class="packlist"><button type="button" data-act="clip">雞腸動作堂</button>' +
+        '<button type="button" data-act="gun">善良的槍</button></div>' : '') + '</div>';
       return '<div class="menu" data-act="noop">' +
         '<button type="button" data-act="fullscreen">' + (document.fullscreenElement ? '離開全螢幕' : '全螢幕') + '</button>' +
         '<button type="button" data-act="mute">' + (state.sound ? '關閉音效' : '開啟音效') + '</button>' +
-        nameBtn + clipBtn + gunBtn + setBtn + awardBtn +
+        nameBtn + pack + setBtn + awardBtn +
         '<p class="keys">快捷鍵：1 對 · 2 錯 · 3 跳過 · ⌫ 撤銷</p>' +
         liveBtn + backBtn + endBtn +
         '<button type="button" data-act="ask-reset">重新由頭</button>' +
@@ -2163,10 +2180,17 @@
       if (name === 'noop') return;
       if (name === 'menu') {
         state.menu = !state.menu;
+        if (!state.menu) packOpen = false;
+        render();
+        return;
+      }
+      if (name === 'pack') {
+        packOpen = !packOpen;
         render();
         return;
       }
       state.menu = false;
+      packOpen = false;
       if (name === 'rules') { state.slide = 'rules'; render(); return; }
       if (name === 'clip') { openSide('clip', 'clipBack'); return; }
       if (name === 'clip-back') { closeSide('clipBack'); return; }
@@ -2325,7 +2349,7 @@
         if (state.slide === 'gun') { act('gun-back'); return; }
         if (state.slide === 'award') { act(state.awardGameId != null ? 'award-list' : 'award-back'); return; }
         if (state.rankBack) { resumeRank(); return; }
-        if (state.menu) { state.menu = false; render(); }
+        if (state.menu) { state.menu = false; packOpen = false; render(); }
         return;
       }
       if ((e.key === 'f' || e.key === 'F') && state.slide !== 'master') toggleFull();

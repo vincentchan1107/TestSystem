@@ -874,9 +874,9 @@
       position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%;
       object-fit: contain; opacity: 0; transform: scale(.82); pointer-events: none; z-index: 2;
     }
-    .moleframe.cue .moleflash { opacity: 1; transform: scale(1); animation: molepop .28s ease; }
+    .moleframe.cue .moleflash { opacity: 1; transform: scale(1); animation: molepop .16s ease; }
     .slide.play .molepen { text-align: center; margin: 0 0 6px; }
-    @keyframes molepop { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: scale(1); } }
+    @keyframes molepop { from { transform: scale(.94); } to { transform: scale(1); } }
     @media (prefers-reduced-motion: reduce) {
       .moleframe.cue .moleflash { animation: none; opacity: 1; transform: none; }
     }
@@ -1118,6 +1118,16 @@
     let hopTimer = 0;
     let moleTimer = 0;
     let moleNodes = [];
+    let molePlayer = null;
+    let molePlayerReady = false;
+    let moleWantPrime = false;
+    let molePriming = false;
+    let moleCueLive = false;
+    let moleVisual = false;
+    let moleSynthCue = false;
+    let moleSeeks = 0;
+    let moleCueWait = 0;
+    let moleCueArm = 0;
     let moleDrawTick = 0;
     let moleDrawTimer = 0;
     let packOpen = false;
@@ -2258,6 +2268,14 @@
     function stopMoleSound() {
       moleNodes.forEach((node) => { try { node.stop(); } catch (e) { /* already stopped */ } });
       moleNodes = [];
+      moleCueLive = false;
+      moleVisual = false;
+      moleSynthCue = false;
+      molePriming = false;
+      moleWantPrime = false;
+      clearTimeout(moleCueWait);
+      clearTimeout(moleCueArm);
+      try { if (molePlayerReady && molePlayer && molePlayer.pauseVideo) molePlayer.pauseVideo(); } catch (e) { /* ignore */ }
     }
     function stopMoleTimer() {
       clearInterval(moleTimer);
@@ -2284,15 +2302,153 @@
       o.stop(t + 0.12);
       moleNodes.push(o);
     }
-    function playArrestCue() {
+    function playSynthCue() {
       ensureAudio();
       if (!state.sound || !audioCtx) return;
-      stopMoleSound();
       const plan = moleCuePlan();
       const start = audioCtx.currentTime + 0.02;
       plan.hits.forEach((at) => {
         try { moleBop(start + at); } catch (e) { /* ignore */ }
       });
+    }
+    function ensureMolePlayer() {
+      if (molePlayer || window.__moleYtLoading) return;
+      window.__moleYtLoading = true;
+      const boot = () => {
+        if (molePlayer || !(window.YT && YT.Player)) return;
+        let holder = document.getElementById('mole-yt');
+        if (!holder) {
+          holder = document.createElement('div');
+          holder.id = 'mole-yt';
+          holder.style.cssText = 'position:fixed;width:2px;height:2px;left:-9999px;top:0;overflow:hidden;pointer-events:none';
+          document.body.appendChild(holder);
+        }
+        molePlayer = new YT.Player('mole-yt', {
+          width: '2',
+          height: '2',
+          videoId: 'V2V9-9VhYJo',
+          playerVars: { start: 84, end: 88, rel: 0, modestbranding: 1, playsinline: 1, origin: location.origin },
+          events: {
+            onReady: () => {
+              molePlayerReady = true;
+              if (moleWantPrime) primeMolePlayer();
+              if (moleCueLive && !moleVisual) startMoleClip();
+            },
+            onStateChange: onMolePlayerState,
+            onError: () => { if (moleCueLive && !moleVisual) moleCueGiveUp(); }
+          }
+        });
+      };
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') prev(); boot(); };
+      if (window.YT && YT.Player) boot();
+      else {
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+      }
+    }
+    function startMoleClip() {
+      if (!molePlayerReady || !molePlayer || !molePlayer.playVideo) return false;
+      try {
+        molePlayer.unMute();
+        if (molePlayer.setVolume) molePlayer.setVolume(100);
+        molePlayer.seekTo(84, true);
+        molePlayer.playVideo();
+        return true;
+      } catch (e) { return false; }
+    }
+    function primeMolePlayer() {
+      moleWantPrime = true;
+      if (!molePlayerReady || !molePlayer || !molePlayer.playVideo) return;
+      moleWantPrime = false;
+      molePriming = true;
+      moleSeeks = 0;
+      try {
+        molePlayer.mute();
+        molePlayer.seekTo(84, true);
+        molePlayer.playVideo();
+        setTimeout(() => {
+          if (!molePriming || moleCueLive) return;
+          molePriming = false;
+          try {
+            molePlayer.pauseVideo();
+            molePlayer.seekTo(84, true);
+            molePlayer.unMute();
+            if (molePlayer.setVolume) molePlayer.setVolume(100);
+          } catch (e) { /* ignore */ }
+        }, 700);
+      } catch (e) { molePriming = false; }
+    }
+    function revealMoleCue(at, ms) {
+      if (moleVisual) return;
+      moleVisual = true;
+      clearTimeout(moleCueWait);
+      const m = moleBag();
+      const now = Date.now();
+      const span = ms || Math.max(3200, Math.min(4000, Math.round((88 - (at || 84)) * 1000)));
+      m.cueUntil = Math.min(m.deadline, now + span);
+      paintMole();
+      clearTimeout(moleCueArm);
+      moleCueArm = setTimeout(() => {
+        const bag = moleBag();
+        bag.cueUntil = 0;
+        moleCueLive = false;
+        moleVisual = false;
+        try { if (molePlayerReady && molePlayer && molePlayer.pauseVideo) molePlayer.pauseVideo(); } catch (e) { /* ignore */ }
+        stopMoleSound();
+        if (state.slide === 'moleplay') paintMole();
+      }, Math.max(0, m.cueUntil - now));
+    }
+    function moleCueGiveUp() {
+      if (!moleCueLive || moleVisual) return;
+      moleSynthCue = true;
+      try { if (molePlayerReady && molePlayer && molePlayer.pauseVideo) molePlayer.pauseVideo(); } catch (e) { /* ignore */ }
+      playSynthCue();
+      revealMoleCue(84, moleCuePlan().ms);
+    }
+    function onMolePlayerState(event) {
+      const playing = window.YT && YT.PlayerState ? YT.PlayerState.PLAYING : 1;
+      if (!molePlayer || !event || event.data !== playing) return;
+      let t = 0;
+      try { t = molePlayer.getCurrentTime() || 0; } catch (e) { return; }
+      if (t < 83.4 || t >= 87.95) {
+        if (moleSeeks < 4) {
+          moleSeeks += 1;
+          try { molePlayer.seekTo(84, true); } catch (e) { /* ignore */ }
+        }
+        return;
+      }
+      moleSeeks = 0;
+      if (molePriming) {
+        molePriming = false;
+        try {
+          molePlayer.pauseVideo();
+          molePlayer.seekTo(84, true);
+          molePlayer.unMute();
+          if (molePlayer.setVolume) molePlayer.setVolume(100);
+        } catch (e) { /* ignore */ }
+        return;
+      }
+      if (moleSynthCue) {
+        try { molePlayer.pauseVideo(); } catch (e) { /* ignore */ }
+        return;
+      }
+      if (moleCueLive && !moleVisual) revealMoleCue(t);
+    }
+    function playArrestCue() {
+      molePriming = false;
+      moleWantPrime = false;
+      if (!state.sound) { revealMoleCue(84); return; }
+      moleCueLive = true;
+      moleVisual = false;
+      moleSynthCue = false;
+      moleSeeks = 0;
+      clearTimeout(moleCueWait);
+      clearTimeout(moleCueArm);
+      ensureMolePlayer();
+      startMoleClip();
+      moleCueWait = setTimeout(moleCueGiveUp, 2500);
     }
     function stopMoleDraw() {
       clearInterval(moleDrawTick);
@@ -2331,6 +2487,7 @@
       stopMoleSound();
       stopMoleTimer();
       render();
+      ensureMolePlayer();
       const quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (quiet) {
         m.revealed = true;
@@ -2361,10 +2518,9 @@
       const now = Date.now();
       if (now >= m.deadline) return;
       m.cues += 1;
-      m.cueUntil = Math.min(m.deadline, now + moleCuePlan().ms);
-      playArrestCue();
-      paintMole();
+      m.cueUntil = 0;
       scheduleMoleCue(now);
+      playArrestCue();
     }
     function beginMolePlay() {
       const m = moleBag();
@@ -2835,6 +2991,7 @@
       }
       if (name === 'mole-back') { closeSide('moleBack'); return; }
       if (name === 'mole-play') {
+        ensureMolePlayer();
         const round = moleBag();
         if (round.order && round.order.length && round.turn < round.order.length) { state.slide = 'moleplay'; render(); return; }
         if (round.order && round.order.length && round.turn >= round.order.length) {
@@ -2861,6 +3018,8 @@
         round.group = moleCurrentName();
         state.slide = 'moleplay';
         render();
+        ensureMolePlayer();
+        primeMolePlayer();
         return;
       }
       if (name === 'mole-redraw') { startMoleDraw(); return; }
@@ -2922,6 +3081,8 @@
         m.cueUntil = 0;
         m.result = null;
         render();
+        ensureMolePlayer();
+        primeMolePlayer();
         return;
       }
       if (name === 'mole-end') {

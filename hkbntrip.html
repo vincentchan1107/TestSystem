@@ -777,6 +777,31 @@
     .gundots { display: flex; gap: 8px; justify-content: center; }
     .gundots i { width: 10px; height: 10px; border-radius: 99px; background: rgba(92, 35, 72, .22); }
     .gundots i.on { background: var(--gold-2); }
+    .slide.pop { align-items: center; justify-content: center; text-align: center; gap: 8px; overflow: hidden; }
+    .slide.pop h2 { flex: none; font-size: clamp(28px, 3.4vw, 48px); }
+    .popbody {
+      flex: 1; min-height: 0;
+      width: min(1180px, 100%);
+      display: flex; align-items: center; justify-content: center; gap: 22px;
+    }
+    .popbody img { width: auto; height: auto; max-width: 62%; max-height: 100%; object-fit: contain; display: block; }
+    .poprules {
+      list-style: none; margin: 0; padding: 0;
+      display: flex; flex-direction: column; gap: 10px;
+      flex: 1; min-width: 280px; max-width: 460px;
+    }
+    .poprules li {
+      display: flex; gap: 12px; align-items: flex-start; text-align: left;
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 12px 14px; font-size: clamp(16px, 1.7vw, 20px); line-height: 1.45; font-weight: 700;
+      box-shadow: 0 8px 0 rgba(255, 143, 184, .18);
+    }
+    .poprules b {
+      flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center;
+      border-radius: 50%; background: var(--gold); color: var(--ink);
+    }
+    .poprules .k { display: block; font-style: normal; color: var(--gold-2); letter-spacing: .08em; font-size: .86em; }
+    .slide.pop .row { margin-top: 4px; flex: none; }
     .circlewrap, .lasershot { display: flex; align-items: center; gap: 8px; }
     .gunhand { height: min(210px, 32vh); width: auto; display: block; }
     .gunpic { height: min(390px, 50vh); width: auto; display: block; }
@@ -1798,6 +1823,7 @@
       if (state.slide === 'award') return '頒獎';
       if (state.slide === 'gameset') return '遊戲設定';
       if (state.slide === 'gun') return '善良的槍';
+      if (state.slide === 'pop') return '鉸剪腳夾爆你波';
       if (state.slide === 'master') return '主持人';
       if (state.slide === 'draw') return '抽第一組';
       return '動作猜字';
@@ -1818,7 +1844,8 @@
       const pack = '<div class="pack"><button type="button" class="packbtn" data-act="pack" aria-expanded="' +
         (packOpen ? 'true' : 'false') + '">遊戲合集</button>' +
         (packOpen ? '<div class="packlist">' + char +
-        '<button type="button" data-act="gun">善良的槍</button></div>' : '') + '</div>';
+        '<button type="button" data-act="gun">善良的槍</button>' +
+        '<button type="button" data-act="pop">鉸剪腳夾爆你波</button></div>' : '') + '</div>';
       return '<div class="menu" data-act="noop">' +
         '<button type="button" data-act="fullscreen">' + (document.fullscreenElement ? '離開全螢幕' : '全螢幕') + '</button>' +
         '<button type="button" data-act="mute">' + (state.sound ? '關閉音效' : '開啟音效') + '</button>' +
@@ -2086,6 +2113,24 @@
         cards + '<div class="row"><button type="button" class="ghost" data-act="add-game">加一個遊戲</button>' +
         '<button type="button" class="primary" data-act="gameset-back">返回</button></div></section>';
     }
+    function ensureKindPop() {
+      ensureGames();
+      if (state.games.some((g) => g.name === '鉸剪腳夾爆你波')) return;
+      const id = state.games.reduce((m, g) => Math.max(m, g.id), 0) + 1;
+      state.games.push(Object.assign(blankGame(id), { name: '鉸剪腳夾爆你波' }));
+    }
+    function popHtml() {
+      const rules = [
+        ['人數分組', '8 組各派 2 人，一共 16 人，<br>兩人一隊。'],
+        ['氣球', '每人雙腳各綁 2 個氣球。<br>氣球唔好太細，亦唔好貼近地面。'],
+        ['冠亞季', '8 隊混戰淘汰，打到淨返 3 隊，<br>就係冠軍、亞軍、季軍。']
+      ];
+      const list = rules.map((r, i) => '<li><b>' + (i + 1) + '</b><span><em class="k">' + r[0] + '</em>' + r[1] + '</span></li>').join('');
+      return '<section class="slide pop"><h2>鉸剪腳夾爆你波</h2><div class="popbody">' +
+        '<img src="pop-kids.png" alt="鉸剪腳夾爆你波">' +
+        '<ol class="poprules">' + list + '</ol></div>' +
+        '<div class="row"><button type="button" class="primary" data-act="pop-back">返回</button></div></section>';
+    }
     function ensureKindGun() {
       ensureGames();
       if (state.games.some((g) => g.name === '善良的槍')) return;
@@ -2171,6 +2216,7 @@
         case 'award': return awardHtml();
         case 'gameset': return gamesetHtml();
         case 'gun': return gunHtml();
+        case 'pop': return popHtml();
         case 'master': return masterHtml();
         case 'draw': return drawHtml();
         case 'ready': return readyHtml();
@@ -2224,6 +2270,8 @@
       if (name === 'award-list') { state.awardGameId = null; render(); return; }
       if (name === 'award-back') { closeSide('awardBack'); return; }
       if (name === 'gun') { state.gunScene = 0; ensureKindGun(); openSide('gun', 'gunBack'); return; }
+      if (name === 'pop') { ensureKindPop(); openSide('pop', 'popBack'); return; }
+      if (name === 'pop-back') { closeSide('popBack'); return; }
       if (name === 'gun-back') { closeSide('gunBack'); return; }
       if (name === 'gun-next') { state.gunScene = ((Number(state.gunScene) || 0) + 1) % 4; render(); return; }
       if (name === 'gun-prev') { state.gunScene = ((Number(state.gunScene) || 0) + 3) % 4; render(); return; }
@@ -2365,6 +2413,7 @@
         else if (state.slide === 'clip') act('clip-back');
         else if (state.slide === 'gameset') act('gameset-back');
         else if (state.slide === 'gun') act('gun-back');
+        else if (state.slide === 'pop') act('pop-back');
         else if (state.slide === 'award') act(state.awardGameId != null ? 'award-list' : 'award-back');
         return;
       }
@@ -2372,6 +2421,7 @@
         if (state.slide === 'clip') { act('clip-back'); return; }
         if (state.slide === 'gameset') { act('gameset-back'); return; }
         if (state.slide === 'gun') { act('gun-back'); return; }
+        if (state.slide === 'pop') { act('pop-back'); return; }
         if (state.slide === 'award') { act(state.awardGameId != null ? 'award-list' : 'award-back'); return; }
         if (state.rankBack) { resumeRank(); return; }
         if (state.menu) { state.menu = false; packOpen = false; charOpen = false; render(); }

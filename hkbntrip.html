@@ -1581,6 +1581,22 @@
       if (slide === 'ready' || slide === 'countdown') return '返去準備';
       return '返去繼續';
     }
+    function homeBackLabel() {
+      const slide = state.homeBack && state.homeBack.slide;
+      if (slide === 'play') return '返去繼續計時';
+      if (slide === 'timesup') return '返去呢組';
+      if (slide === 'ready' || slide === 'countdown') return '返去準備';
+      if (slide === 'rules') return '返去玩法';
+      if (slide === 'gun') return '返去善良的槍';
+      if (slide === 'pop') return '返去鉸剪腳夾爆你波';
+      if (slide === 'award') return '返去頒獎';
+      if (slide === 'gameset') return '返去遊戲設定';
+      if (slide === 'clip') return '返去片';
+      if (slide === 'master') return '返去改名';
+      if (slide === 'draw') return '返去抽籤';
+      if (slide === 'rank') return '返去排名';
+      return '返去繼續';
+    }
     function openNames() {
       if (state.slide === 'master') return;
       state.masterBack = {
@@ -1833,6 +1849,9 @@
       const liveBtn = inGame ? '<button type="button" data-act="live-rank">現時排名</button>' : '';
       const endBtn = inGame ? '<button type="button" data-act="ask-rank">結束並睇排名</button>' : '';
       const backBtn = state.rankBack ? '<button type="button" data-act="resume-rank">返去繼續</button>' : '';
+      const homeBtn = state.slide === 'home' ? '' : '<button type="button" data-act="home">首頁</button>';
+      const homeResume = state.homeBack && state.homeBack.slide && state.homeBack.slide !== state.slide
+        ? '<button type="button" data-act="home-back">' + homeBackLabel() + '</button>' : '';
       const nameBtn = state.slide === 'master' ? '' : '<button type="button" data-act="master">改組名</button>';
       const setBtn = state.slide === 'gameset' ? '' : '<button type="button" data-act="gameset">遊戲設定</button>';
       const awardBtn = state.slide === 'award' ? '' : '<button type="button" data-act="award">頒獎</button>';
@@ -1849,7 +1868,7 @@
       return '<div class="menu" data-act="noop">' +
         '<button type="button" data-act="fullscreen">' + (document.fullscreenElement ? '離開全螢幕' : '全螢幕') + '</button>' +
         '<button type="button" data-act="mute">' + (state.sound ? '關閉音效' : '開啟音效') + '</button>' +
-        nameBtn + pack + setBtn + awardBtn +
+        homeBtn + homeResume + nameBtn + pack + setBtn + awardBtn +
       '</div>';
     }
     function topbarHtml() {
@@ -2262,6 +2281,8 @@
       packOpen = false;
       charOpen = false;
       if (name === 'enter') { state.slide = 'rules'; render(); return; }
+      if (name === 'home') { openSide('home', 'homeBack'); return; }
+      if (name === 'home-back') { closeSide('homeBack'); return; }
       if (name === 'rules') { state.slide = 'rules'; render(); return; }
       if (name === 'clip') { openSide('clip', 'clipBack'); return; }
       if (name === 'clip-back') { closeSide('clipBack'); return; }

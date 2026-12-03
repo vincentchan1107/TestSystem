@@ -807,23 +807,67 @@
       font-size: .42em; letter-spacing: .14em; font-weight: 800; color: var(--gold-2);
     }
     .slide.pose .popbody img { border-radius: 16px; }
-    .slide.mole { align-items: center; justify-content: center; text-align: center; gap: 6px; overflow: hidden; }
-    .slide.mole h2 { flex: none; font-size: clamp(26px, 3vw, 40px); }
-    .molebody {
-      flex: 1; min-height: 0; width: min(1180px, 100%);
-      display: flex; align-items: center; justify-content: center; gap: 16px;
+    .molelead { margin: 0; font-weight: 800; color: var(--gold-2); letter-spacing: .04em; }
+    .slide.moleplay { align-items: center; justify-content: center; text-align: center; gap: 8px; overflow: hidden; }
+    .slide.moleplay h2 { flex: none; font-size: clamp(26px, 3vw, 40px); }
+    .arena {
+      flex: 1; min-height: 0; width: min(1080px, 100%);
+      display: flex; align-items: center; justify-content: center; gap: 28px;
     }
-    .molebody img { width: auto; height: auto; max-width: 46%; max-height: 100%; object-fit: contain; display: block; border-radius: 16px; }
-    .moleright { flex: 1; min-width: 300px; max-width: 560px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-    .slide.mole .poprules { max-width: none; gap: 6px; }
-    .slide.mole .poprules li { padding: 8px 10px; font-size: clamp(14px, 1.4vw, 17px); box-shadow: 0 5px 0 rgba(255, 143, 184, .18); }
-    .moleclock { background: rgba(255, 255, 255, .92); border: 1px solid var(--line); border-radius: 16px; padding: 8px 12px 10px; }
-    .moletime { font-size: clamp(42px, 6vw, 68px); font-weight: 900; line-height: .95; letter-spacing: .04em; }
-    .moletime.cue { color: var(--gold-2); }
-    .molestatus, .molepen, .molerank { margin: 3px 0 0; font-weight: 800; font-size: 15px; line-height: 1.35; }
-    .molewho { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; font-weight: 800; font-size: 15px; }
-    .molewho select { font: inherit; font-weight: 800; color: var(--ink); border: 1px solid rgba(255, 79, 147, .45); border-radius: 999px; background: #fff; padding: 4px 12px; }
-    .slide.mole .row { margin-top: 2px; flex: none; }
+    .ring {
+      position: relative; flex: none;
+      width: min(440px, 52vh); aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 0 56%, rgba(255, 79, 147, .18) 57% 61%, transparent 62%),
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, .55), transparent 68%);
+      box-shadow: inset 0 0 0 10px rgba(255, 255, 255, .82), 0 14px 0 rgba(255, 143, 184, .28);
+    }
+    .face {
+      position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px;
+      border-radius: 50%; background: #fff; border: 3px solid #ffb3d0;
+      box-shadow: 0 5px 0 rgba(255, 143, 184, .35);
+      display: grid; place-items: center;
+    }
+    .face:not(.under)::before {
+      content: ""; width: 26px; height: 16px;
+      background:
+        radial-gradient(circle at 6px 4px, #5c2348 2.4px, transparent 2.8px),
+        radial-gradient(circle at 20px 4px, #5c2348 2.4px, transparent 2.8px);
+      border-bottom: 3px solid #ff4f93; border-radius: 0 0 14px 14px;
+    }
+    .face.under { background: #5c2348; color: #fff; border-color: #ff4f93; font-size: 22px; font-weight: 900; }
+    .hub {
+      position: absolute; left: 50%; top: 50%; width: 52%; aspect-ratio: 1;
+      transform: translate(-50%, -50%); border-radius: 50%;
+      background: conic-gradient(#ff4f93 calc(var(--p, 100) * 1%), #ffd6ea 0);
+      display: grid; place-items: center;
+    }
+    .hub .hubin {
+      width: 78%; aspect-ratio: 1; border-radius: 50%; background: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: inset 0 0 0 5px #fff7fb;
+    }
+    .moletime { font-size: clamp(34px, 4.6vw, 60px); font-weight: 900; line-height: .95; letter-spacing: .04em; }
+    .molestatus, .molepen, .molerank { margin: 4px 0 0; font-weight: 800; font-size: 15px; line-height: 1.35; }
+    .arena[data-mode="cue"] .ring { box-shadow: inset 0 0 0 10px #ff4f93, 0 0 0 8px rgba(255, 79, 147, .28); }
+    .arena[data-mode="cue"] .face { animation: molehop .42s ease-in-out infinite; }
+    .arena[data-mode="cue"] .face.under { background: #ff4f93; }
+    .arena[data-mode="cue"] .molestatus {
+      color: #fff; background: #ff4f93; border-radius: 999px; padding: 2px 10px;
+    }
+    .arena[data-mode="done"] .hub { background: conic-gradient(#ffd23a 100%, #ffd23a 0); }
+    @keyframes molehop { 50% { transform: translateY(-10px); } }
+    @media (prefers-reduced-motion: reduce) { .face { animation: none !important; } }
+    .moleside { width: min(320px, 34%); display: flex; flex-direction: column; gap: 10px; }
+    .molecard {
+      background: rgba(255, 255, 255, .94); border: 1px solid var(--line); border-radius: 18px;
+      padding: 14px 14px 12px; box-shadow: 0 8px 0 rgba(255, 143, 184, .2);
+    }
+    .molecard strong { display: block; font-size: clamp(28px, 3vw, 40px); line-height: 1; letter-spacing: .04em; }
+    .molewho { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; }
+    .molewho select { font: inherit; font-weight: 800; color: var(--ink); border: 1px solid rgba(255, 79, 147, .45); border-radius: 999px; background: #fff; padding: 6px 12px; }
+    .slide.moleplay .row { margin-top: 0; flex: none; }
     .circlewrap, .lasershot { display: flex; align-items: center; gap: 8px; }
     .gunhand { height: min(210px, 32vh); width: auto; display: block; }
     .gunpic { height: min(390px, 50vh); width: auto; display: block; }
@@ -1614,7 +1658,7 @@
       if (slide === 'gun') return '返去善良的槍';
       if (slide === 'pop') return '返去鉸剪腳夾爆你波';
       if (slide === 'pose') return '返去捉景傷身';
-      if (slide === 'mole') return '返去誰是臥底';
+      if (slide === 'mole' || slide === 'moleplay') return '返去誰是臥底';
       if (slide === 'award') return '返去頒獎';
       if (slide === 'gameset') return '返去遊戲設定';
       if (slide === 'clip') return '返去片';
@@ -1867,7 +1911,7 @@
       if (state.slide === 'gun') return '善良的槍';
       if (state.slide === 'pop') return '鉸剪腳夾爆你波';
       if (state.slide === 'pose') return '捉景傷身';
-      if (state.slide === 'mole') return '誰是臥底';
+      if (state.slide === 'mole' || state.slide === 'moleplay') return '誰是臥底';
       if (state.slide === 'master') return '主持人';
       if (state.slide === 'draw') return '抽第一組';
       return '動作猜字';
@@ -2272,25 +2316,32 @@
       const now = Date.now();
       const status = document.getElementById('molestatus');
       const pen = document.getElementById('molepen');
+      const score = document.getElementById('molescore');
+      const arena = document.getElementById('arena');
+      const cuing = m.phase === 'play' && m.cueUntil && now < m.cueUntil;
+      if (arena) {
+        arena.dataset.mode = cuing ? 'cue' : m.phase;
+        const p = m.phase === 'play' ? Math.max(0, Math.min(100, (m.deadline - now) / 1200)) : (m.phase === 'done' ? 0 : 100);
+        arena.style.setProperty('--p', String(p));
+      }
       if (m.phase === 'count') {
         clock.textContent = String(Math.max(1, m.count));
-        clock.classList.remove('cue');
         if (status) status.textContent = '準備';
+        if (score) score.textContent = '3';
         if (pen) pen.textContent = '倒數完就開始兩分鐘';
         return;
       }
       if (m.phase !== 'play') return;
       const left = Math.max(0, m.deadline - now);
       const elapsed = Math.max(0, now - m.start);
-      const cuing = m.cueUntil && now < m.cueUntil;
       clock.textContent = fmt(left);
-      clock.classList.toggle('cue', !!cuing);
       if (status) status.textContent = cuing ? ('轉動作 ' + Math.max(1, Math.ceil((m.cueUntil - now) / 1000))) : '估緊邊個係臥底';
-      if (pen) pen.textContent = '成績 ' + fmt(elapsed + m.fouls * 20000) + ' · 犯規 ' + m.fouls + ' 次 · 罰 ' + (m.fouls * 20) + ' 秒';
+      if (score) score.textContent = fmt(elapsed + m.fouls * 20000);
+      if (pen) pen.textContent = '犯規 ' + m.fouls + ' 次 · 罰 ' + (m.fouls * 20) + ' 秒';
     }
     function moleTick() {
       const m = moleBag();
-      if (state.slide !== 'mole') { stopMoleTimer(); return; }
+      if (state.slide !== 'moleplay') { stopMoleTimer(); return; }
       const now = Date.now();
       if (m.phase === 'count') {
         const left = m.deadline - now;
@@ -2314,7 +2365,7 @@
     }
     function armMole() {
       stopMoleTimer();
-      if (state.slide !== 'mole') return;
+      if (state.slide !== 'moleplay') return;
       const m = moleBag();
       if (m.phase === 'count' || m.phase === 'play') moleTimer = setInterval(moleTick, 100);
     }
@@ -2331,7 +2382,30 @@
       const id = state.games.reduce((m, g) => Math.max(m, g.id), 0) + 1;
       state.games.push(Object.assign(blankGame(id), { name: '誰是臥底' }));
     }
-    function moleHtml() {
+    function moleFaces() {
+      let html = '';
+      for (let i = 0; i < 10; i++) {
+        const ang = -Math.PI / 2 + (i / 10) * Math.PI * 2;
+        const x = (50 + Math.cos(ang) * 40).toFixed(2);
+        const y = (50 + Math.sin(ang) * 40).toFixed(2);
+        const under = i === 3;
+        html += '<i class="face' + (under ? ' under' : '') + '" style="left:' + x + '%;top:' + y + '%">' + (under ? '?' : '') + '</i>';
+      }
+      return html;
+    }
+    function moleGroupOptions() {
+      const m = moleBag();
+      const names = [];
+      state.groups.forEach((g) => {
+        const name = (g.name || '').trim() || ('第' + (g.id + 1) + '組');
+        if (!names.includes(name)) names.push(name);
+      });
+      if (m.group && !names.includes(m.group)) names.unshift(m.group);
+      return '<option value="">未揀組</option>' + names.map((name) =>
+        '<option value="' + esc(name) + '"' + (name === m.group ? ' selected' : '') + '>' + esc(name) + '</option>'
+      ).join('');
+    }
+    function moleIntroHtml() {
       const m = moleBag();
       const rules = [
         ['圓圈', '10 人圍成一圈。聽到訊號嗰個人轉一次動作，<br>其他人要立刻跟。'],
@@ -2339,47 +2413,57 @@
         ['冠亞季', '另一隊派 1 個人，兩分鐘內估誰是臥底。<br>八隊入面最快 3 隊，就係冠軍、亞軍、季軍。']
       ];
       const list = rules.map((r, i) => '<li><b>' + (i + 1) + '</b><span><em class="k">' + r[0] + '</em>' + r[1] + '</span></li>').join('');
-      const names = [];
-      state.groups.forEach((g) => {
-        const name = (g.name || '').trim() || ('第' + (g.id + 1) + '組');
-        if (!names.includes(name)) names.push(name);
-      });
-      if (m.group && !names.includes(m.group)) names.unshift(m.group);
-      const options = '<option value="">未揀組</option>' + names.map((name) =>
-        '<option value="' + esc(name) + '"' + (name === m.group ? ' selected' : '') + '>' + esc(name) + '</option>'
-      ).join('');
+      const live = m.phase === 'count' || m.phase === 'play';
+      return '<section class="slide pop"><h2>誰是臥底</h2><div class="popbody">' +
+        '<img src="mole-circle.jpg" alt="誰是臥底，十人圍圈">' +
+        '<ol class="poprules">' + list + '</ol></div>' +
+        '<p class="molelead">進入遊戲先倒數 3 秒，再計兩分鐘。每 13 至 25 秒響 3 秒。</p>' +
+        '<div class="row"><button type="button" class="primary xl" data-act="mole-play">' + (live ? '返去遊戲' : '進入遊戲') + '</button>' +
+        '<button type="button" class="ghost" data-act="mole-back">返回</button></div></section>';
+    }
+    function molePlayHtml() {
+      const m = moleBag();
+      const now = Date.now();
+      const cuing = m.phase === 'play' && m.cueUntil && now < m.cueUntil;
+      const mode = cuing ? 'cue' : m.phase;
       let clock = '2:00';
-      let status = '每 13 至 25 秒響 3 秒，指示臥底轉動作';
+      let status = '每 13 至 25 秒響一聲';
+      let score = '0:00';
       let pen = '撳開始，先倒數 3 秒';
       if (m.phase === 'count') {
         clock = String(m.count || 3);
         status = '準備';
+        score = '3';
         pen = '倒數完就開始兩分鐘';
       } else if (m.phase === 'play') {
-        clock = fmt(Math.max(0, m.deadline - Date.now()));
-        status = '估緊邊個係臥底';
-        pen = '成績 ' + fmt(Math.max(0, Date.now() - m.start) + m.fouls * 20000) + ' · 犯規 ' + m.fouls + ' 次';
+        const elapsed = Math.max(0, now - m.start);
+        clock = fmt(Math.max(0, m.deadline - now));
+        status = cuing ? ('轉動作 ' + Math.max(1, Math.ceil((m.cueUntil - now) / 1000))) : '估緊邊個係臥底';
+        score = fmt(elapsed + m.fouls * 20000);
+        pen = '犯規 ' + m.fouls + ' 次 · 罰 ' + (m.fouls * 20) + ' 秒';
       } else if (m.phase === 'done' && m.result) {
         clock = fmt(m.result.total);
         status = m.group ? '完成' : '完成 · 未揀組，呢次唔計入排名';
+        score = fmt(m.result.total);
         pen = '用時 ' + fmt(m.result.elapsed) + ' · 犯規 ' + m.result.fouls + ' 次 · 罰 ' + (m.result.fouls * 20) + ' 秒';
       }
       const rank = moleRankText();
       const playing = m.phase === 'play';
       const counting = m.phase === 'count';
-      return '<section class="slide mole"><h2>誰是臥底</h2><div class="molebody">' +
-        '<img src="mole-circle.jpg" alt="誰是臥底，十人圍圈">' +
-        '<div class="moleright"><ol class="poprules">' + list + '</ol>' +
-        '<div class="moleclock"><div id="moleclock" class="moletime">' + clock + '</div>' +
-        '<p id="molestatus" class="molestatus">' + esc(status) + '</p>' +
+      const p = m.phase === 'play' ? Math.max(0, Math.min(100, (m.deadline - now) / 1200)) : (m.phase === 'done' ? 0 : 100);
+      return '<section class="slide moleplay"><h2>誰是臥底</h2><div class="arena" id="arena" data-mode="' + mode + '" style="--p:' + p + '">' +
+        '<div class="ring">' + moleFaces() +
+        '<div class="hub"><div class="hubin"><div id="moleclock" class="moletime">' + clock + '</div>' +
+        '<p id="molestatus" class="molestatus">' + esc(status) + '</p></div></div></div>' +
+        '<div class="moleside"><div class="molecard"><span>成績</span><strong id="molescore">' + esc(score) + '</strong>' +
         '<p id="molepen" class="molepen">' + esc(pen) + '</p>' +
         (rank ? '<p class="molerank">' + esc(rank) + '</p>' : '') +
-        '<label class="molewho">估邊組<select data-act="mole-group">' + options + '</select></label></div></div></div>' +
+        '<label class="molewho">估邊組<select data-act="mole-group">' + moleGroupOptions() + '</select></label></div></div></div>' +
         '<div class="row"><button type="button" class="primary" data-act="mole-start"' + (playing || counting ? ' disabled' : '') + '>開始</button>' +
         '<button type="button" class="ghost" data-act="mole-foul"' + (playing ? '' : ' disabled') + '>犯規 +20 秒</button>' +
         '<button type="button" class="ghost" data-act="mole-end"' + (playing || counting ? '' : ' disabled') + '>結束</button>' +
         (m.runs.length ? '<button type="button" class="texty" data-act="mole-clear">清除成績</button>' : '') +
-        '<button type="button" class="primary" data-act="mole-back">返回</button></div></section>';
+        '<button type="button" class="ghost" data-act="mole-intro">返回介紹</button></div></section>';
     }
     function ensureKindPop() {
       ensureGames();
@@ -2486,7 +2570,8 @@
         case 'gun': return gunHtml();
         case 'pop': return popHtml();
         case 'pose': return poseHtml();
-        case 'mole': return moleHtml();
+        case 'mole': return moleIntroHtml();
+        case 'moleplay': return molePlayHtml();
         case 'master': return masterHtml();
         case 'draw': return drawHtml();
         case 'ready': return readyHtml();
@@ -2506,7 +2591,7 @@
       if (state.slide === 'play') paintTime(Math.max(0, state.deadline - Date.now()));
       if (state.slide === 'gun') armGun();
       else { clearTimeout(gunTimer); gunTimer = 0; clearInterval(hopTimer); hopTimer = 0; }
-      if (state.slide === 'mole') armMole();
+      if (state.slide === 'moleplay') armMole();
       else { stopMoleTimer(); stopMoleSound(); }
       save();
     }
@@ -2551,6 +2636,8 @@
       if (name === 'pose-back') { closeSide('poseBack'); return; }
       if (name === 'mole') { ensureKindMole(); openSide('mole', 'moleBack'); return; }
       if (name === 'mole-back') { closeSide('moleBack'); return; }
+      if (name === 'mole-play') { state.slide = 'moleplay'; render(); return; }
+      if (name === 'mole-intro') { state.slide = 'mole'; render(); return; }
       if (name === 'mole-start') {
         ensureAudio();
         const m = moleBag();
@@ -2733,6 +2820,7 @@
         else if (state.slide === 'pop') act('pop-back');
         else if (state.slide === 'pose') act('pose-back');
         else if (state.slide === 'mole') act('mole-back');
+        else if (state.slide === 'moleplay') act('mole-intro');
         else if (state.slide === 'award') act(state.awardGameId != null ? 'award-list' : 'award-back');
         return;
       }
@@ -2743,6 +2831,7 @@
         if (state.slide === 'pop') { act('pop-back'); return; }
         if (state.slide === 'pose') { act('pose-back'); return; }
         if (state.slide === 'mole') { act('mole-back'); return; }
+        if (state.slide === 'moleplay') { act('mole-intro'); return; }
         if (state.slide === 'award') { act(state.awardGameId != null ? 'award-list' : 'award-back'); return; }
         if (state.rankBack) { resumeRank(); return; }
         if (state.menu) { state.menu = false; packOpen = false; charOpen = false; render(); }

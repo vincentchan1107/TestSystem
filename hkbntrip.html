@@ -2599,8 +2599,8 @@
         const n = Math.max(1, Math.ceil(left / 1000));
         if (n !== m.count) {
           m.count = n;
-          beep(660, 0.08, 'sine', 0.05);
-          paintMole();
+          beep(523, 0.08);
+          render();
         }
         return;
       }
@@ -2705,6 +2705,11 @@
     }
     function molePlayHtml() {
       const m = moleBag();
+      if (m.phase === 'count') {
+        return '<section class="slide countdown"><div class="count-main"><p class="eyebrow">' + esc(moleCurrentName()) +
+          '</p><div id="count-num" class="count-num" aria-live="assertive">' + (m.count || 3) +
+          '</div><p class="subhead">準備</p></div>' + moleStrip() + '</section>';
+      }
       const now = Date.now();
       const cuing = m.phase === 'play' && m.cueUntil && now < m.cueUntil;
       const name = moleCurrentName();
@@ -3018,6 +3023,8 @@
         round.group = moleCurrentName();
         state.slide = 'moleplay';
         render();
+        burstStars();
+        beep(523, 0.08);
         ensureMolePlayer();
         primeMolePlayer();
         return;
@@ -3081,6 +3088,8 @@
         m.cueUntil = 0;
         m.result = null;
         render();
+        burstStars();
+        beep(523, 0.08);
         ensureMolePlayer();
         primeMolePlayer();
         return;

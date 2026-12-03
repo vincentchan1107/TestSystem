@@ -138,6 +138,12 @@
     h1, h2, h3, p { margin: 0; }
     h1 { font-size: clamp(64px, 9vw, 132px); line-height: .95; letter-spacing: .08em; font-weight: 900; }
     h2 { font-size: clamp(32px, 4vw, 52px); letter-spacing: .06em; font-weight: 900; }
+    body[data-slide="home"] #stage { padding: 0; background: #11161c; box-shadow: none; }
+    body[data-slide="home"] .topbar { position: absolute; top: 10px; right: 14px; left: auto; min-height: 0; }
+    body[data-slide="home"] .brand { display: none; }
+    .slide.home { padding: 0; }
+    .homebtn { width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: #11161c; display: block; }
+    .homebtn img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .playtitle {
       display: block;
       width: 100%;
@@ -955,7 +961,7 @@
     function fresh() {
       return {
         version: 2,
-        slide: 'rules',
+        slide: 'home',
         groups: Array.from({ length: 8 }, (_, i) => ({
           id: i,
           name: PRESET_NAMES[i] || ('第' + (i + 1) + '組'),
@@ -1787,7 +1793,7 @@
       if (['ready', 'countdown', 'play', 'timesup'].includes(state.slide) && state.order.length) {
         return '第 ' + (state.turn + 1) + ' / 8 組';
       }
-      if (state.slide === 'rules') return '';
+      if (state.slide === 'home' || state.slide === 'rules') return '';
       if (state.slide === 'clip') return '雞腸動作堂';
       if (state.slide === 'award') return '頒獎';
       if (state.slide === 'gameset') return '遊戲設定';
@@ -1827,6 +1833,10 @@
         (state.menu ? 'true' : 'false') + '">主持</button>' + (state.menu ? menuHtml() : '') + '</div></header>';
     }
     function coverHtml() { return rulesHtml(); }
+    function homeHtml() {
+      return '<section class="slide home"><button type="button" class="homebtn" data-act="enter">' +
+        '<img src="home.jpg" alt="逃學威龍之爆數爆到要見家長" /></button></section>';
+    }
     function rulesHtml() {
       const rules = [
         '二位組員負責去表達，兩位組員去估文字意思。',
@@ -2155,6 +2165,7 @@
     }
     function viewHtml() {
       switch (state.slide) {
+        case 'home': return homeHtml();
         case 'rules': return rulesHtml();
         case 'clip': return clipHtml();
         case 'award': return awardHtml();
@@ -2204,6 +2215,7 @@
       state.menu = false;
       packOpen = false;
       charOpen = false;
+      if (name === 'enter') { state.slide = 'rules'; render(); return; }
       if (name === 'rules') { state.slide = 'rules'; render(); return; }
       if (name === 'clip') { openSide('clip', 'clipBack'); return; }
       if (name === 'clip-back') { closeSide('clipBack'); return; }
@@ -2374,6 +2386,7 @@
         state = loaded;
         if (state.slide === 'countdown') state.slide = 'ready';
         if (state.slide === 'draw') state.revealed = true;
+        if (state.slide === 'rules' && !(state.order && state.order.length)) state.slide = 'home';
       } else state = fresh();
       state.menu = false;
       state.modal = null;

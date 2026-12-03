@@ -2035,7 +2035,7 @@
           return '<button type="button" class="ghost" data-act="pick-game" data-id="' + g.id + '"><b>' + esc(g.name || '未命名遊戲') +
             '</b>' + (who ? '<small>' + esc(who) + '</small>' : '<small>未填得獎名單</small>') + '</button>';
         }).join('') : '<p class="hint">未有遊戲。請喺主持入面先設定。</p><button type="button" class="primary" data-act="gameset">去設定遊戲</button>';
-        return '<section class="slide scroll award"><img class="crest" src="syk-logo.png" alt="聖育強中學" /><h2>頒獎</h2>' +
+        return '<section class="slide scroll award"><img class="crest" src="syk-logo.png" alt="武德輝中學" /><h2>頒獎</h2>' +
           '<p class="hint">揀要頒發嘅遊戲</p><div class="picklist">' + picks + '</div>' +
           '<div class="row"><button type="button" class="primary" data-act="award-back">返回</button></div></section>';
       }
@@ -2045,7 +2045,7 @@
         return '<article class="place ' + key + '">' + cupHtml(key) + '<h3>' + label + '</h3><p class="who">' + esc(who) +
           '</p><p class="cash">' + esc(money(game[key])) + '</p></article>';
       }).join('');
-      return '<section class="slide award fit"><div class="crestwrap"><img class="crest" src="syk-logo.png" alt="聖育強中學" /></div><h2>' + esc(game.name || '頒獎') + '</h2>' +
+      return '<section class="slide award fit"><div class="crestwrap"><img class="crest" src="syk-logo.png" alt="武德輝中學" /></div><h2>' + esc(game.name || '頒獎') + '</h2>' +
         '<div class="podium">' + cards + '</div><div class="row">' +
         '<button type="button" class="ghost" data-act="award-list">揀另一個遊戲</button>' +
         '<button type="button" class="primary" data-act="award-back">返回</button></div></section>';

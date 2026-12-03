@@ -2350,8 +2350,10 @@
         if (state.slide === 'moledraw') render();
       }, 1600);
     }
-    function scheduleMoleCue(from) {
-      const gap = (13 + Math.floor(Math.random() * 13)) * 1000;
+    function scheduleMoleCue(from, first) {
+      const gap = first
+        ? (6 + Math.floor(Math.random() * 5)) * 1000
+        : (13 + Math.floor(Math.random() * 13)) * 1000;
       moleBag().next = from + gap;
     }
     function fireMoleCue() {
@@ -2374,7 +2376,7 @@
       m.cues = 0;
       m.cueUntil = 0;
       m.result = null;
-      scheduleMoleCue(now);
+      scheduleMoleCue(now, true);
       beep(880, 0.1, 'sine', 0.06);
       render();
     }
@@ -2509,7 +2511,7 @@
       return '<section class="slide pop"><h2>誰是臥底</h2><div class="popbody">' +
         '<img src="mole-circle.jpg" alt="誰是臥底，十人圍圈">' +
         '<ol class="poprules">' + list + '</ol></div>' +
-        '<p class="molelead">進入遊戲會抽第一組，之後一組接一組。開始就倒數 3 秒，再計兩分鐘。每 13 至 25 秒出一次訊號。</p>' +
+        '<p class="molelead">進入遊戲會抽第一組，之後一組接一組。開始就倒數 3 秒，再計兩分鐘。第一次訊號喺 6 至 10 秒，之後每 13 至 25 秒。</p>' +
         '<div class="row"><button type="button" class="primary xl" data-act="mole-play">' + (live ? '返去遊戲' : '進入遊戲') + '</button></div></section>';
     }
     function moleStrip() {
@@ -2555,7 +2557,7 @@
       let clock = '2:00';
       let status = '撳開始就計時';
       let score = '0:00';
-      let pen = '每 13 至 25 秒出一次訊號';
+      let pen = '第一次 6 至 10 秒，之後每 13 至 25 秒';
       if (m.phase === 'count') {
         clock = String(m.count || 3);
         status = '準備';

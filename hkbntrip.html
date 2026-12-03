@@ -802,6 +802,11 @@
     }
     .poprules .k { display: block; font-style: normal; color: var(--gold-2); letter-spacing: .08em; font-size: .86em; }
     .slide.pop .row { margin-top: 4px; flex: none; }
+    .slide.pose h2 small {
+      display: block; margin-top: 2px;
+      font-size: .42em; letter-spacing: .14em; font-weight: 800; color: var(--gold-2);
+    }
+    .slide.pose .popbody img { border-radius: 16px; }
     .circlewrap, .lasershot { display: flex; align-items: center; gap: 8px; }
     .gunhand { height: min(210px, 32vh); width: auto; display: block; }
     .gunpic { height: min(390px, 50vh); width: auto; display: block; }
@@ -1589,6 +1594,7 @@
       if (slide === 'rules') return '返去玩法';
       if (slide === 'gun') return '返去善良的槍';
       if (slide === 'pop') return '返去鉸剪腳夾爆你波';
+      if (slide === 'pose') return '返去捉景傷身';
       if (slide === 'award') return '返去頒獎';
       if (slide === 'gameset') return '返去遊戲設定';
       if (slide === 'clip') return '返去片';
@@ -1840,6 +1846,7 @@
       if (state.slide === 'gameset') return '遊戲設定';
       if (state.slide === 'gun') return '善良的槍';
       if (state.slide === 'pop') return '鉸剪腳夾爆你波';
+      if (state.slide === 'pose') return '捉景傷身';
       if (state.slide === 'master') return '主持人';
       if (state.slide === 'draw') return '抽第一組';
       return '動作猜字';
@@ -1864,7 +1871,8 @@
         (packOpen ? 'true' : 'false') + '">遊戲合集</button>' +
         (packOpen ? '<div class="packlist">' + char +
         '<button type="button" data-act="gun">善良的槍</button>' +
-        '<button type="button" data-act="pop">鉸剪腳夾爆你波</button></div>' : '') + '</div>';
+        '<button type="button" data-act="pop">鉸剪腳夾爆你波</button>' +
+        '<button type="button" data-act="pose">捉景傷身</button></div>' : '') + '</div>';
       return '<div class="menu" data-act="noop">' +
         '<button type="button" data-act="fullscreen">' + (document.fullscreenElement ? '離開全螢幕' : '全螢幕') + '</button>' +
         '<button type="button" data-act="mute">' + (state.sound ? '關閉音效' : '開啟音效') + '</button>' +
@@ -2132,6 +2140,24 @@
         cards + '<div class="row"><button type="button" class="ghost" data-act="add-game">加一個遊戲</button>' +
         '<button type="button" class="primary" data-act="gameset-back">返回</button></div></section>';
     }
+    function ensureKindPose() {
+      ensureGames();
+      if (state.games.some((g) => g.name === '捉景傷身')) return;
+      const id = state.games.reduce((m, g) => Math.max(m, g.id), 0) + 1;
+      state.games.push(Object.assign(blankGame(id), { name: '捉景傷身' }));
+    }
+    function poseHtml() {
+      const rules = [
+        ['景點', '不定時發出四張景點相。'],
+        ['動作', '四張相分別擺 H、K、B、N<br>四個字母動作。'],
+        ['勝出', '三位評判決定。動作最標準、最快，<br>分數最高，就係冠軍、亞軍、季軍。']
+      ];
+      const list = rules.map((r, i) => '<li><b>' + (i + 1) + '</b><span><em class="k">' + r[0] + '</em>' + r[1] + '</span></li>').join('');
+      return '<section class="slide pop pose"><h2>捉景傷身<small>唔玩唔知身體好</small></h2><div class="popbody">' +
+        '<img src="pose-hkbn.jpg" alt="捉景傷身，擺出 HKBN 字母">' +
+        '<ol class="poprules">' + list + '</ol></div>' +
+        '<div class="row"><button type="button" class="primary" data-act="pose-back">返回</button></div></section>';
+    }
     function ensureKindPop() {
       ensureGames();
       if (state.games.some((g) => g.name === '鉸剪腳夾爆你波')) return;
@@ -2236,6 +2262,7 @@
         case 'gameset': return gamesetHtml();
         case 'gun': return gunHtml();
         case 'pop': return popHtml();
+        case 'pose': return poseHtml();
         case 'master': return masterHtml();
         case 'draw': return drawHtml();
         case 'ready': return readyHtml();
@@ -2293,6 +2320,8 @@
       if (name === 'gun') { state.gunScene = 0; ensureKindGun(); openSide('gun', 'gunBack'); return; }
       if (name === 'pop') { ensureKindPop(); openSide('pop', 'popBack'); return; }
       if (name === 'pop-back') { closeSide('popBack'); return; }
+      if (name === 'pose') { ensureKindPose(); openSide('pose', 'poseBack'); return; }
+      if (name === 'pose-back') { closeSide('poseBack'); return; }
       if (name === 'gun-back') { closeSide('gunBack'); return; }
       if (name === 'gun-next') { state.gunScene = ((Number(state.gunScene) || 0) + 1) % 4; render(); return; }
       if (name === 'gun-prev') { state.gunScene = ((Number(state.gunScene) || 0) + 3) % 4; render(); return; }
@@ -2435,6 +2464,7 @@
         else if (state.slide === 'gameset') act('gameset-back');
         else if (state.slide === 'gun') act('gun-back');
         else if (state.slide === 'pop') act('pop-back');
+        else if (state.slide === 'pose') act('pose-back');
         else if (state.slide === 'award') act(state.awardGameId != null ? 'award-list' : 'award-back');
         return;
       }
@@ -2443,6 +2473,7 @@
         if (state.slide === 'gameset') { act('gameset-back'); return; }
         if (state.slide === 'gun') { act('gun-back'); return; }
         if (state.slide === 'pop') { act('pop-back'); return; }
+        if (state.slide === 'pose') { act('pose-back'); return; }
         if (state.slide === 'award') { act(state.awardGameId != null ? 'award-list' : 'award-back'); return; }
         if (state.rankBack) { resumeRank(); return; }
         if (state.menu) { state.menu = false; packOpen = false; charOpen = false; render(); }

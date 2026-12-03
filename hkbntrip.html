@@ -1118,9 +1118,6 @@
     let hopTimer = 0;
     let moleTimer = 0;
     let moleNodes = [];
-    let molePlayer = null;
-    let molePlayerReady = false;
-    let moleCueStop = 0;
     let moleDrawTick = 0;
     let moleDrawTimer = 0;
     let packOpen = false;
@@ -2266,85 +2263,36 @@
       clearInterval(moleTimer);
       moleTimer = 0;
     }
-    function playMoleCue() {
-      if (!state.sound || !audioCtx) return;
-      const start = audioCtx.currentTime;
-      for (let i = 0; i < 12; i++) {
-        try {
-          const o = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          o.type = 'sine';
-          o.frequency.value = i % 2 ? 880 : 660;
-          o.connect(g);
-          g.connect(audioCtx.destination);
-          const t = start + i * 0.25;
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(0.07, t + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-          o.start(t);
-          o.stop(t + 0.24);
-          moleNodes.push(o);
-        } catch (e) { /* ignore */ }
-      }
+    function moleCuePlan() {
+      const phrase = [0, 0.42, 0.84, 0.98];
+      const hits = phrase.concat(phrase.map((t) => t + 1.5));
+      const note = 0.12;
+      return { hits: hits, note: note, ms: Math.round((hits[hits.length - 1] + note) * 1000) };
     }
-    function ensureMolePlayer() {
-      if (molePlayer || window.__moleYtLoading) return;
-      window.__moleYtLoading = true;
-      const boot = () => {
-        if (molePlayer || !(window.YT && YT.Player)) return;
-        let holder = document.getElementById('mole-yt');
-        if (!holder) {
-          holder = document.createElement('div');
-          holder.id = 'mole-yt';
-          holder.style.cssText = 'position:fixed;width:2px;height:2px;left:-9999px;top:0;overflow:hidden;opacity:0;pointer-events:none';
-          document.body.appendChild(holder);
-        }
-        molePlayer = new YT.Player('mole-yt', {
-          width: '2',
-          height: '2',
-          videoId: 'V2V9-9VhYJo',
-          playerVars: { start: 69, end: 73, rel: 0, modestbranding: 1, playsinline: 1, origin: location.origin },
-          events: { onReady: () => { molePlayerReady = true; if (moleUnlock) unlockMolePlayer(); } }
-        });
-      };
-      const prev = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => { if (typeof prev === 'function') prev(); boot(); };
-      if (window.YT && YT.Player) boot();
-      else {
-        const tag = document.createElement('script');
-        tag.src = 'https://www.youtube.com/iframe_api';
-        document.head.appendChild(tag);
-      }
-    }
-    let moleUnlock = false;
-    function unlockMolePlayer() {
-      moleUnlock = true;
-      if (!molePlayerReady || !molePlayer || !molePlayer.playVideo) return;
-      try {
-        molePlayer.mute();
-        molePlayer.seekTo(69, true);
-        molePlayer.playVideo();
-        setTimeout(() => {
-          try {
-            if (!moleBag().cueUntil) molePlayer.pauseVideo();
-            molePlayer.unMute();
-            if (molePlayer.setVolume) molePlayer.setVolume(100);
-          } catch (e) { /* ignore */ }
-        }, 200);
-      } catch (e) { /* ignore */ }
+    function moleBop(t) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(280, t);
+      o.frequency.exponentialRampToValueAtTime(110, t + 0.1);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.28, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+      o.start(t);
+      o.stop(t + 0.12);
+      moleNodes.push(o);
     }
     function playArrestCue() {
-      if (!state.sound) return;
-      clearTimeout(moleCueStop);
-      if (molePlayerReady && molePlayer && molePlayer.seekTo) {
-        try {
-          molePlayer.seekTo(69, true);
-          molePlayer.playVideo();
-          moleCueStop = setTimeout(() => { try { molePlayer.pauseVideo(); } catch (e) { /* ignore */ } }, 4000);
-          return;
-        } catch (e) { /* fall through */ }
-      }
-      playMoleCue();
+      ensureAudio();
+      if (!state.sound || !audioCtx) return;
+      stopMoleSound();
+      const plan = moleCuePlan();
+      const start = audioCtx.currentTime + 0.02;
+      plan.hits.forEach((at) => {
+        try { moleBop(start + at); } catch (e) { /* ignore */ }
+      });
     }
     function stopMoleDraw() {
       clearInterval(moleDrawTick);
@@ -2383,7 +2331,6 @@
       stopMoleSound();
       stopMoleTimer();
       render();
-      ensureMolePlayer();
       const quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (quiet) {
         m.revealed = true;
@@ -2412,8 +2359,9 @@
       const now = Date.now();
       if (now >= m.deadline) return;
       m.cues += 1;
-      m.cueUntil = Math.min(m.deadline, now + 4000);
+      m.cueUntil = Math.min(m.deadline, now + moleCuePlan().ms);
       playArrestCue();
+      paintMole();
       scheduleMoleCue(now);
     }
     function beginMolePlay() {
@@ -2553,7 +2501,7 @@
       const m = moleBag();
       const rules = [
         ['圓圈', '10 人圍成一圈。聽到訊號嗰個人轉一次動作，<br>其他人要立刻跟。'],
-        ['犯規', '訊號 4 秒內冇轉動作就犯規，<br>每次加 20 秒。'],
+        ['犯規', '訊號同圖一齊出，圖收埋之前冇轉就犯規，<br>每次加 20 秒。'],
         ['冠亞季', '另一隊派 1 個人，兩分鐘內估誰是臥底。<br>八隊入面最快 3 隊，就係冠軍、亞軍、季軍。']
       ];
       const list = rules.map((r, i) => '<li><b>' + (i + 1) + '</b><span><em class="k">' + r[0] + '</em>' + r[1] + '</span></li>').join('');
@@ -2561,7 +2509,7 @@
       return '<section class="slide pop"><h2>誰是臥底</h2><div class="popbody">' +
         '<img src="mole-circle.jpg" alt="誰是臥底，十人圍圈">' +
         '<ol class="poprules">' + list + '</ol></div>' +
-        '<p class="molelead">進入遊戲會抽第一組，之後一組接一組。開始就倒數 3 秒，再計兩分鐘。每 13 至 25 秒響 4 秒。</p>' +
+        '<p class="molelead">進入遊戲會抽第一組，之後一組接一組。開始就倒數 3 秒，再計兩分鐘。每 13 至 25 秒出一次訊號。</p>' +
         '<div class="row"><button type="button" class="primary xl" data-act="mole-play">' + (live ? '返去遊戲' : '進入遊戲') + '</button></div></section>';
     }
     function moleStrip() {
@@ -2607,7 +2555,7 @@
       let clock = '2:00';
       let status = '撳開始就計時';
       let score = '0:00';
-      let pen = '每 13 至 25 秒響 4 秒';
+      let pen = '每 13 至 25 秒出一次訊號';
       if (m.phase === 'count') {
         clock = String(m.count || 3);
         status = '準備';
@@ -2828,8 +2776,6 @@
       else {
         stopMoleTimer();
         stopMoleSound();
-        clearTimeout(moleCueStop);
-        try { if (molePlayer && molePlayer.pauseVideo) molePlayer.pauseVideo(); } catch (e) { /* ignore */ }
       }
       if (state.slide !== 'moledraw') stopMoleDraw();
       save();
@@ -2887,7 +2833,6 @@
       }
       if (name === 'mole-back') { closeSide('moleBack'); return; }
       if (name === 'mole-play') {
-        ensureMolePlayer();
         const round = moleBag();
         if (round.order && round.order.length && round.turn < round.order.length) { state.slide = 'moleplay'; render(); return; }
         if (round.order && round.order.length && round.turn >= round.order.length) {
@@ -2902,8 +2847,6 @@
       if (name === 'mole-intro') { stopMoleDraw(); state.slide = 'mole'; render(); return; }
       if (name === 'mole-begin') {
         ensureAudio();
-        ensureMolePlayer();
-        unlockMolePlayer();
         const round = moleBag();
         stopMoleSound();
         round.phase = 'count';
@@ -2967,8 +2910,6 @@
       }
       if (name === 'mole-start') {
         ensureAudio();
-        ensureMolePlayer();
-        unlockMolePlayer();
         const m = moleBag();
         stopMoleSound();
         m.phase = 'count';

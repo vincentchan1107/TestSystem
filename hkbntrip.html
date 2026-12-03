@@ -1125,6 +1125,7 @@
     let moleDrawTimer = 0;
     let packOpen = false;
     let charOpen = false;
+    let moleOpen = false;
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, (ch) => ({
@@ -1954,13 +1955,17 @@
         '<p class="keys">快捷鍵：1 對 · 2 錯 · 3 跳過 · ⌫ 撤銷</p>' +
         liveBtn + backBtn + endBtn +
         '<button type="button" data-act="ask-reset">重新由頭</button></div>' : '') + '</div>';
+      const mole = '<div class="pack"><button type="button" class="packbtn" data-act="mole-menu" aria-expanded="' +
+        (moleOpen ? 'true' : 'false') + '">誰是臥底</button>' +
+        (moleOpen ? '<div class="packlist"><button type="button" data-act="mole">進入遊戲</button>' +
+        '<button type="button" data-act="mole-rank">成績排行</button></div>' : '') + '</div>';
       const pack = '<div class="pack"><button type="button" class="packbtn" data-act="pack" aria-expanded="' +
         (packOpen ? 'true' : 'false') + '">遊戲合集</button>' +
         (packOpen ? '<div class="packlist">' + char +
         '<button type="button" data-act="gun">善良的槍</button>' +
         '<button type="button" data-act="pop">鉸剪腳夾爆你波</button>' +
         '<button type="button" data-act="pose">捉景傷身</button>' +
-        '<button type="button" data-act="mole">誰是臥底</button></div>' : '') + '</div>';
+        mole + '</div>' : '') + '</div>';
       return '<div class="menu" data-act="noop">' +
         '<button type="button" data-act="fullscreen">' + (document.fullscreenElement ? '離開全螢幕' : '全螢幕') + '</button>' +
         '<button type="button" data-act="mute">' + (state.sound ? '關閉音效' : '開啟音效') + '</button>' +
@@ -2557,8 +2562,7 @@
         '<img src="mole-circle.jpg" alt="誰是臥底，十人圍圈">' +
         '<ol class="poprules">' + list + '</ol></div>' +
         '<p class="molelead">進入遊戲會抽第一組，之後一組接一組。開始就倒數 3 秒，再計兩分鐘。每 13 至 25 秒響 4 秒。</p>' +
-        '<div class="row"><button type="button" class="primary xl" data-act="mole-play">' + (live ? '返去遊戲' : '進入遊戲') + '</button>' +
-        '<button type="button" class="ghost" data-act="mole-rank">成績排行</button></div></section>';
+        '<div class="row"><button type="button" class="primary xl" data-act="mole-play">' + (live ? '返去遊戲' : '進入遊戲') + '</button></div></section>';
     }
     function moleStrip() {
       const m = moleBag();
@@ -2641,8 +2645,7 @@
         '<div class="actions"><button type="button" class="ok" data-act="mole-start"' + (playing || counting ? ' disabled' : '') + '><b>開始</b><small>倒數 3 秒</small></button>' +
         '<button type="button" class="bad" data-act="mole-foul"' + (playing ? '' : ' disabled') + '><b>犯規</b><small>+20 秒</small></button>' +
         endBtn + '</div>' +
-        '<div class="minor"><button type="button" data-act="mole-rank">成績排行</button>' +
-        '<button type="button" data-act="mole-intro">返回介紹</button></div>' +
+        '<div class="minor"><button type="button" data-act="mole-intro">返回介紹</button></div>' +
         moleStrip() + '</section>';
     }
     function molePlacements() {
@@ -2683,7 +2686,7 @@
       const idleRows = board.idle.map((name) => '<tr><td><span class="badge">—</span></td><td class="namecell">' + esc(name) +
         '</td><td>—</td><td>—</td><td>—</td><td class="points">未玩</td></tr>').join('');
       const lead = board.played.length ? board.played.filter((r) => r.place === 1).map((r) => r.name + ' ' + fmt(r.total)).join('、') : '';
-      const backLabelText = state.moleRankFrom === 'mole' ? '返回介紹' : '返回遊戲';
+      const backLabelText = state.moleRankFrom === 'moleplay' ? '返回遊戲' : (state.moleRankFrom === 'side' ? '返回' : '返回介紹');
       return '<section class="slide scroll rank"><div class="rankhead"><div><h2>誰是臥底排行</h2>' +
         '<p>成績 = 用時 + 每次犯規 20 秒。最快三組就係冠、亞、季。</p></div></div>' +
         '<div class="champ">' + (lead ? ('冠軍 · ' + esc(lead)) : '未有成績') + '</div><div class="tablewrap"><table class="board"><thead><tr>' +
@@ -2836,13 +2839,13 @@
       if (name === 'noop') return;
       if (name === 'menu') {
         state.menu = !state.menu;
-        if (!state.menu) { packOpen = false; charOpen = false; }
+        if (!state.menu) { packOpen = false; charOpen = false; moleOpen = false; }
         render();
         return;
       }
       if (name === 'pack') {
         packOpen = !packOpen;
-        if (!packOpen) charOpen = false;
+        if (!packOpen) { charOpen = false; moleOpen = false; }
         render();
         return;
       }
@@ -2851,10 +2854,16 @@
         render();
         return;
       }
+      if (name === 'mole-menu') {
+        moleOpen = !moleOpen;
+        render();
+        return;
+      }
       if (name === 'mole-group') return;
       state.menu = false;
       packOpen = false;
       charOpen = false;
+      moleOpen = false;
       if (name === 'enter') { state.slide = 'rules'; render(); return; }
       if (name === 'home') { openSide('home', 'homeBack'); return; }
       if (name === 'home-back') { closeSide('homeBack'); return; }
@@ -2870,7 +2879,12 @@
       if (name === 'pop-back') { closeSide('popBack'); return; }
       if (name === 'pose') { ensureKindPose(); openSide('pose', 'poseBack'); return; }
       if (name === 'pose-back') { closeSide('poseBack'); return; }
-      if (name === 'mole') { ensureKindMole(); openSide('mole', 'moleBack'); return; }
+      if (name === 'mole') {
+        ensureKindMole();
+        if (['mole', 'moleplay', 'moledraw', 'molerank'].includes(state.slide)) { render(); return; }
+        openSide('mole', 'moleBack');
+        return;
+      }
       if (name === 'mole-back') { closeSide('moleBack'); return; }
       if (name === 'mole-play') {
         ensureMolePlayer();
@@ -2921,8 +2935,26 @@
         render();
         return;
       }
-      if (name === 'mole-rank') { state.moleRankFrom = state.slide === 'mole' ? 'mole' : 'moleplay'; state.slide = 'molerank'; render(); return; }
-      if (name === 'mole-rank-back') { state.slide = state.moleRankFrom === 'mole' ? 'mole' : 'moleplay'; render(); return; }
+      if (name === 'mole-rank') {
+        ensureKindMole();
+        if (state.slide === 'molerank') { render(); return; }
+        const playing = state.slide === 'moleplay' || state.slide === 'moledraw';
+        if (state.slide === 'mole' || playing) {
+          state.moleRankFrom = playing ? 'moleplay' : 'mole';
+          state.slide = 'molerank';
+          render();
+          return;
+        }
+        state.moleRankFrom = 'side';
+        openSide('molerank', 'moleBack');
+        return;
+      }
+      if (name === 'mole-rank-back') {
+        if (state.moleRankFrom === 'side') { closeSide('moleBack'); return; }
+        state.slide = state.moleRankFrom === 'moleplay' ? 'moleplay' : 'mole';
+        render();
+        return;
+      }
       if (name === 'char-play') {
         const here = ['rules', 'clip', 'draw', 'ready', 'countdown', 'play', 'timesup', 'rank'].includes(state.slide);
         if (!here) {
@@ -3135,7 +3167,7 @@
         if (state.slide === 'molerank') { act('mole-rank-back'); return; }
         if (state.slide === 'award') { act(state.awardGameId != null ? 'award-list' : 'award-back'); return; }
         if (state.rankBack) { resumeRank(); return; }
-        if (state.menu) { state.menu = false; packOpen = false; charOpen = false; render(); }
+        if (state.menu) { state.menu = false; packOpen = false; charOpen = false; moleOpen = false; render(); }
         return;
       }
       if ((e.key === 'f' || e.key === 'F') && state.slide !== 'master') toggleFull();

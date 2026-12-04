@@ -133,6 +133,13 @@
     .slide { flex: 1; min-height: 0; display: flex; flex-direction: column; }
     .slide.scroll { overflow: auto; }
     .slide.rules, .slide.master { justify-content: safe center; }
+    .slide.rules { position: relative; }
+    .slide.rules .charfig {
+      position: absolute; pointer-events: none; z-index: 0; width: auto;
+    }
+    .slide.rules .charfig.boy { left: 0; top: 2%; height: min(38vh, 320px); }
+    .slide.rules .charfig.girl { right: 0; bottom: 0; height: min(34vh, 290px); }
+    .slide.rules > :not(.charfig) { position: relative; z-index: 1; }
     .slide.rules > .eyebrow, .slide.rules > h2, .slide.rules > .hint { text-align: center; }
     .slide.center { align-items: center; justify-content: center; text-align: center; }
     h1, h2, h3, p { margin: 0; }
@@ -2097,7 +2104,10 @@
         '八組打完按分數排名。同題數就睇邊組更快。'
       ];
       const names = '<ul class="namepreview">' + state.groups.map((g) => '<li>' + esc(g.name || ('第' + (g.id + 1) + '組')) + '</li>').join('') + '</ul>';
-      return '<section class="slide scroll rules"><button type="button" class="playtitle" data-act="clip">雞腸動作堂<small>撳一下播片</small></button>' +
+      return '<section class="slide scroll rules">' +
+        '<img class="charfig boy" src="char-boy.png" alt="">' +
+        '<img class="charfig girl" src="char-girl.png" alt="">' +
+        '<button type="button" class="playtitle" data-act="clip">雞腸動作堂<small>撳一下播片</small></button>' +
         '<p class="hint" style="text-align:center">組名已預先填好。要改名，撳右上角「主持」。睇完就可以直接抽第一組。</p>' + names +
         '<ol class="rulelist">' +
         rules.map((t, i) => '<li><b>' + (i + 1) + '</b><span>' + t + '</span></li>').join('') +

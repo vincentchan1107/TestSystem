@@ -171,10 +171,12 @@
       grid-auto-flow: column; gap: clamp(8px, 1.2vh, 14px) clamp(12px, 1.6vw, 22px);
     }
     .homeboard.rules li {
-      display: flex; align-items: center; gap: 12px; text-align: left; min-width: 0;
-      font-size: clamp(24px, 2.3vw, 40px); font-weight: 800; line-height: 1.25; white-space: nowrap;
-      background: rgba(255, 255, 255, .78); border-radius: 14px; padding: 8px 14px;
+      display: flex; align-items: center; gap: 10px; text-align: left; min-width: 0;
+      font-size: clamp(18px, 1.55vw, 30px); font-weight: 800; line-height: 1.25; white-space: nowrap;
+      background: rgba(255, 255, 255, .78); border-radius: 14px; padding: 4px 12px 4px 6px;
     }
+    .homeboard.rules .faces { display: flex; align-items: flex-end; flex: none; height: clamp(72px, 11vh, 112px); }
+    .homeboard.rules .faces img { height: 100%; width: auto; display: block; }
     .homeboard.rules b {
       flex: none; width: 1.55em; height: 1.55em; border-radius: 999px;
       display: grid; place-items: center; background: var(--gold); color: #fff; font-size: .82em;
@@ -2044,16 +2046,20 @@
     }
     function homeRulesHtml() {
       const lines = [
-        '上堂食煙無範生，落堂條裙短過膝。',
-        '飲酒必需飲到嘔，不能回家抖一抖',
-        '先舉手後爆粗, 第一句要問候MISS SO',
-        '考試分零是本份，及格留堂洗廁所。',
-        '出貓要醒目，偷睇記得帶啱書。',
-        '溝女最緊要索，溝仔最緊要跌膊。',
-        '尊重自己，串爆老師，嚴禁尊師重道。',
-        '番學不要懵盛盛，上堂最緊要記性。'
+        ['上堂食煙無範生，落堂條裙短過膝。', ['rule-1a.png', 'rule-1b.png']],
+        ['飲酒必需飲到嘔，不能回家抖一抖', ['rule-2.png']],
+        ['先舉手後爆粗, 第一句要問候MISS SO', ['rule-3.png']],
+        ['考試分零是本份，及格留堂洗廁所。', ['rule-4.png']],
+        ['出貓要醒目，偷睇記得帶啱書。', ['rule-5.png']],
+        ['溝女最緊要索，溝仔最緊要跌膊。', ['rule-6.png']],
+        ['尊重自己，串爆老師，嚴禁尊師重道。', ['rule-7.png']],
+        ['番學不要懵盛盛，上堂最緊要記性。', []]
       ];
-      const list = lines.map((line, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(line) + '</span></li>').join('');
+      const list = lines.map((item, i) => {
+        const pics = item[1].map((src) => '<img src="' + src + '" alt="">').join('');
+        return '<li>' + (pics ? '<span class="faces">' + pics + '</span>' : '') +
+          '<b>' + (i + 1) + '</b><span>' + esc(item[0]) + '</span></li>';
+      }).join('');
       return '<section class="slide home"><button type="button" class="homeboard rules" data-act="enter">' +
         '<h2>校學校規八條</h2><ol>' + list + '</ol></button></section>';
     }

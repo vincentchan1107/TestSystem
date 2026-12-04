@@ -138,12 +138,40 @@
     h1, h2, h3, p { margin: 0; }
     h1 { font-size: clamp(64px, 9vw, 132px); line-height: .95; letter-spacing: .08em; font-weight: 900; }
     h2 { font-size: clamp(32px, 4vw, 52px); letter-spacing: .06em; font-weight: 900; }
-    body[data-slide="home"] #stage { padding: 0; background: #11161c; box-shadow: none; }
-    body[data-slide="home"] .topbar { position: absolute; top: 10px; right: 14px; left: auto; min-height: 0; }
+    body[data-slide="home"] .topbar { position: absolute; top: 10px; right: 14px; left: auto; min-height: 0; z-index: 20; }
     body[data-slide="home"] .brand { display: none; }
+    body[data-slide="home"][data-board="poster"] #stage { padding: 0; background: #11161c; box-shadow: none; }
     .slide.home { padding: 0; }
     .homebtn { width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: #11161c; display: block; }
     .homebtn img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .homeboard {
+      flex: 1; min-height: 0; width: 100%; margin: 0; border: 0; background: transparent;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .homeboard.logo { gap: clamp(10px, 2.4vw, 40px); padding: 8px 18px 6px; }
+    .homev {
+      writing-mode: vertical-rl;
+      font-weight: 900;
+      font-size: clamp(36px, 7.2vh, 84px);
+      letter-spacing: .32em;
+      line-height: 1;
+      text-shadow: 0 3px 0 rgba(255, 255, 255, .7);
+    }
+    .homev.bad { color: var(--gold-2); }
+    .homev.good { color: #c48a00; }
+    .homeboard .crest { height: min(76vh, 640px); width: auto; max-width: 46%; object-fit: contain; }
+    .homeboard.rules { flex-direction: column; gap: clamp(8px, 1.4vh, 16px); padding: 16px 28px 10px; }
+    .homeboard.rules h2 { font-size: clamp(30px, 4.6vh, 56px); color: var(--gold-2); letter-spacing: .12em; }
+    .homeboard.rules ol { list-style: none; margin: 0; padding: 0; width: min(1040px, 100%); display: flex; flex-direction: column; gap: clamp(4px, .7vh, 10px); }
+    .homeboard.rules li {
+      display: flex; align-items: center; gap: 12px; text-align: left;
+      font-size: clamp(18px, 3vh, 32px); font-weight: 800; line-height: 1.25;
+      background: rgba(255, 255, 255, .78); border-radius: 14px; padding: 5px 14px;
+    }
+    .homeboard.rules b {
+      flex: none; width: 1.55em; height: 1.55em; border-radius: 999px;
+      display: grid; place-items: center; background: var(--gold); color: #fff; font-size: .82em;
+    }
     .playtitle {
       display: block;
       width: 100%;
@@ -1130,6 +1158,8 @@
     let moleCueArm = 0;
     let moleDrawTick = 0;
     let moleDrawTimer = 0;
+    let homeBoard = 0;
+    let homeTimer = 0;
     let packOpen = false;
     let charOpen = false;
     let moleOpen = false;
@@ -1987,7 +2017,42 @@
         (state.menu ? 'true' : 'false') + '">主持</button>' + (state.menu ? menuHtml() : '') + '</div></header>';
     }
     function coverHtml() { return rulesHtml(); }
+    function stopHome() {
+      clearInterval(homeTimer);
+      homeTimer = 0;
+    }
+    function armHome() {
+      if (homeTimer) return;
+      homeTimer = setInterval(() => {
+        if (state.slide !== 'home') { stopHome(); return; }
+        homeBoard = (homeBoard + 1) % 3;
+        render();
+      }, 30000);
+    }
+    function homeLogoHtml() {
+      return '<section class="slide home"><button type="button" class="homeboard logo" data-act="enter">' +
+        '<span class="homev bad">操行零分</span>' +
+        '<img class="crest" src="home-crest.png" alt="武德輝中學">' +
+        '<span class="homev good">獎金滿分</span></button></section>';
+    }
+    function homeRulesHtml() {
+      const lines = [
+        '上堂食煙無範生，落堂條裙短過膝。',
+        '飲酒必需飲到嘔，不能回家抖一抖',
+        '先舉手後爆粗, 第一句要問候MISS SO',
+        '考試分零是本份，及格留堂洗廁所。',
+        '出貓要醒目，偷睇記得帶啱書。',
+        '溝女最緊要索，溝仔最緊要跌膊。',
+        '尊重自己，串爆老師，嚴禁尊師重道。',
+        '番學不要懵盛盛，上堂最緊要記性。'
+      ];
+      const list = lines.map((line, i) => '<li><b>' + (i + 1) + '</b><span>' + esc(line) + '</span></li>').join('');
+      return '<section class="slide home"><button type="button" class="homeboard rules" data-act="enter">' +
+        '<h2>校學校規八條</h2><ol>' + list + '</ol></button></section>';
+    }
     function homeHtml() {
+      if (homeBoard === 1) return homeLogoHtml();
+      if (homeBoard === 2) return homeRulesHtml();
       return '<section class="slide home"><button type="button" class="homebtn" data-act="enter">' +
         '<img src="home.jpg" alt="逃學威龍之爆數爆到要見家長" /></button></section>';
     }
@@ -2931,6 +2996,13 @@
       stage.innerHTML = topbarHtml() + '<div id="view" class="view">' + viewHtml() + '</div>' +
         (state.modal ? modalHtml() : '') + (state.toast ? '<div class="toast">' + esc(state.toast) + '</div>' : '');
       document.body.dataset.slide = state.slide;
+      if (state.slide === 'home') {
+        document.body.dataset.board = ['poster', 'logo', 'rules'][homeBoard] || 'poster';
+        armHome();
+      } else {
+        delete document.body.dataset.board;
+        stopHome();
+      }
       if (state.slide !== 'play') document.body.classList.remove('hurry');
       if (state.slide === 'play') paintTime(Math.max(0, state.deadline - Date.now()));
       if (state.slide === 'gun') armGun();
@@ -2974,7 +3046,7 @@
       charOpen = false;
       moleOpen = false;
       if (name === 'enter') { state.slide = 'rules'; render(); return; }
-      if (name === 'home') { openSide('home', 'homeBack'); return; }
+      if (name === 'home') { homeBoard = 0; openSide('home', 'homeBack'); return; }
       if (name === 'home-back') { closeSide('homeBack'); return; }
       if (name === 'rules') { state.slide = 'rules'; render(); return; }
       if (name === 'clip') { openSide('clip', 'clipBack'); return; }

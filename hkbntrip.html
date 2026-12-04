@@ -160,13 +160,17 @@
     .homev.bad { color: var(--gold-2); }
     .homev.good { color: #c48a00; }
     .homeboard .crest { height: min(76vh, 640px); width: auto; max-width: 46%; object-fit: contain; }
-    .homeboard.rules { flex-direction: column; gap: clamp(8px, 1.4vh, 16px); padding: 16px 28px 10px; }
-    .homeboard.rules h2 { font-size: clamp(30px, 4.6vh, 56px); color: var(--gold-2); letter-spacing: .12em; }
-    .homeboard.rules ol { list-style: none; margin: 0; padding: 0; width: min(1040px, 100%); display: flex; flex-direction: column; gap: clamp(4px, .7vh, 10px); }
+    .homeboard.rules { flex-direction: column; gap: clamp(10px, 1.6vh, 18px); padding: 12px 18px 8px; }
+    .homeboard.rules h2 { font-size: clamp(34px, 5vh, 60px); color: var(--gold-2); letter-spacing: .12em; }
+    .homeboard.rules ol {
+      list-style: none; margin: 0; padding: 0; width: 100%;
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto);
+      grid-auto-flow: column; gap: clamp(8px, 1.2vh, 14px) clamp(12px, 1.6vw, 22px);
+    }
     .homeboard.rules li {
-      display: flex; align-items: center; gap: 12px; text-align: left;
-      font-size: clamp(18px, 3vh, 32px); font-weight: 800; line-height: 1.25;
-      background: rgba(255, 255, 255, .78); border-radius: 14px; padding: 5px 14px;
+      display: flex; align-items: center; gap: 12px; text-align: left; min-width: 0;
+      font-size: clamp(24px, 2.3vw, 40px); font-weight: 800; line-height: 1.25; white-space: nowrap;
+      background: rgba(255, 255, 255, .78); border-radius: 14px; padding: 8px 14px;
     }
     .homeboard.rules b {
       flex: none; width: 1.55em; height: 1.55em; border-radius: 999px;

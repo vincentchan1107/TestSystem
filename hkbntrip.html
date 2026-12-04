@@ -2047,15 +2047,20 @@
         render();
       }, 30000);
     }
+    function stepHome(dir) {
+      homeBoard = (homeBoard + dir + 3) % 3;
+      stopHome();
+      render();
+    }
     function homeLogoHtml() {
-      return '<section class="slide home"><button type="button" class="homeboard logo" data-act="enter">' +
+      return '<section class="slide home"><div class="homeboard logo">' +
         '<span class="homev bad">操行零分</span>' +
         '<span class="cast">' +
         '<img class="scorecut" src="score-boy.png" alt="操行零分">' +
         '<img class="crest" src="home-crest.png" alt="武德輝中學">' +
         '<img class="scorecut" src="score-girl.png" alt="獎金滿分">' +
         '</span>' +
-        '<span class="homev good">獎金滿分</span></button></section>';
+        '<span class="homev good">獎金滿分</span></div></section>';
     }
     function homeRulesHtml() {
       const lines = [
@@ -2073,14 +2078,14 @@
         return '<li>' + (pics ? '<span class="faces">' + pics + '</span>' : '') +
           '<b>' + (i + 1) + '</b><span>' + esc(item[0]) + '</span></li>';
       }).join('');
-      return '<section class="slide home"><button type="button" class="homeboard rules" data-act="enter">' +
-        '<h2>校學校規八條</h2><ol>' + list + '</ol></button></section>';
+      return '<section class="slide home"><div class="homeboard rules">' +
+        '<h2>校學校規八條</h2><ol>' + list + '</ol></div></section>';
     }
     function homeHtml() {
       if (homeBoard === 1) return homeLogoHtml();
       if (homeBoard === 2) return homeRulesHtml();
-      return '<section class="slide home"><button type="button" class="homebtn" data-act="enter">' +
-        '<img src="home.jpg" alt="逃學威龍之爆數爆到要見家長" /></button></section>';
+      return '<section class="slide home"><div class="homebtn">' +
+        '<img src="home.jpg" alt="逃學威龍之爆數爆到要見家長" /></div></section>';
     }
     function rulesHtml() {
       const rules = [
@@ -3329,6 +3334,11 @@
       if (state.modal) {
         if (e.key === 'Escape') { state.modal = null; render(); }
         else if (e.key === 'Enter') confirmModal();
+        return;
+      }
+      if (state.slide === 'home' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        stepHome(e.key === 'ArrowRight' ? 1 : -1);
         return;
       }
       if (state.slide === 'play' || state.slide === 'countdown') {

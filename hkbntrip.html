@@ -159,7 +159,10 @@
     }
     .homev.bad { color: var(--gold-2); }
     .homev.good { color: #c48a00; }
-    .homeboard .crest { height: min(76vh, 640px); width: auto; max-width: 46%; object-fit: contain; }
+    .homeboard .scorepic {
+      flex: 1 1 auto; min-width: 0; width: auto; height: auto;
+      max-width: 100%; max-height: min(84vh, 760px); object-fit: contain;
+    }
     .homeboard.rules { flex-direction: column; gap: clamp(10px, 1.6vh, 18px); padding: 12px 18px 8px; }
     .homeboard.rules h2 { font-size: clamp(34px, 5vh, 60px); color: var(--gold-2); letter-spacing: .12em; }
     .homeboard.rules ol {
@@ -2036,7 +2039,7 @@
     function homeLogoHtml() {
       return '<section class="slide home"><button type="button" class="homeboard logo" data-act="enter">' +
         '<span class="homev bad">操行零分</span>' +
-        '<img class="crest" src="home-crest.png" alt="武德輝中學">' +
+        '<img class="scorepic" src="home-score.jpg" alt="左邊操行零分，右邊獎金滿分">' +
         '<span class="homev good">獎金滿分</span></button></section>';
     }
     function homeRulesHtml() {

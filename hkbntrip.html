@@ -148,7 +148,12 @@
     body[data-slide="home"] .topbar { position: absolute; top: 10px; right: 14px; left: auto; min-height: 0; z-index: 20; }
     body[data-slide="home"] .brand { display: none; }
     body[data-slide="home"][data-board="poster"] #stage { padding: 0; background: #11161c; box-shadow: none; }
-    .slide.home { padding: 0; }
+    body[data-slide="backdrop"] .topbar { position: absolute; top: 10px; right: 14px; left: auto; min-height: 0; z-index: 20; }
+    body[data-slide="backdrop"] .brand { display: none; }
+    body[data-slide="backdrop"] #stage { padding: 0; background: #11161c; box-shadow: none; }
+    .slide.home, .slide.backdrop { padding: 0; }
+    .slide.backdrop { background: #11161c; }
+    .slide.backdrop img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .homebtn { width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: #11161c; display: block; }
     .homebtn img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .homeboard {
@@ -1188,6 +1193,14 @@
     let packOpen = false;
     let charOpen = false;
     let moleOpen = false;
+    let bgOpen = false;
+    let bgIndex = 0;
+    const BACKDROPS = [
+      { src: 'bg-show.jpg', alt: '創意校服大匯演' },
+      { src: 'bg-trip.jpg', alt: '爆數潮州之旅' },
+      { src: 'bg-names.jpg', alt: '有趣組名大作戰' },
+      { src: 'bg-lead.jpg', alt: '我就是主角比賽' }
+    ];
 
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, (ch) => ({
@@ -1984,7 +1997,7 @@
       if (['ready', 'countdown', 'play', 'timesup'].includes(state.slide) && state.order.length) {
         return '第 ' + (state.turn + 1) + ' / 8 組';
       }
-      if (state.slide === 'home' || state.slide === 'rules') return '';
+      if (state.slide === 'home' || state.slide === 'rules' || state.slide === 'backdrop') return '';
       if (state.slide === 'clip') return '雞腸動作堂';
       if (state.slide === 'award') return '頒獎';
       if (state.slide === 'gameset') return '遊戲設定';
@@ -2006,6 +2019,11 @@
       const endBtn = inGame ? '<button type="button" data-act="ask-rank">結束並睇排名</button>' : '';
       const backBtn = state.rankBack ? '<button type="button" data-act="resume-rank">返去繼續</button>' : '';
       const homeBtn = state.slide === 'home' ? '' : '<button type="button" data-act="home">首頁</button>';
+      const bgMenu = '<div class="pack"><button type="button" class="packbtn" data-act="bg-menu" aria-expanded="' +
+        (bgOpen ? 'true' : 'false') + '">背景圖</button>' +
+        (bgOpen ? '<div class="packlist">' + BACKDROPS.map((item, i) =>
+          '<button type="button" data-act="backdrop" data-id="' + i + '">' + esc(item.alt) + '</button>'
+        ).join('') + '</div>' : '') + '</div>';
       const homeResume = state.homeBack && state.homeBack.slide && state.homeBack.slide !== state.slide
         ? '<button type="button" data-act="home-back">' + homeBackLabel() + '</button>' : '';
       const nameBtn = state.slide === 'master' ? '' : '<button type="button" data-act="master">改組名</button>';
@@ -2031,7 +2049,7 @@
       return '<div class="menu" data-act="noop">' +
         '<button type="button" data-act="fullscreen">' + (document.fullscreenElement ? '離開全螢幕' : '全螢幕') + '</button>' +
         '<button type="button" data-act="mute">' + (state.sound ? '關閉音效' : '開啟音效') + '</button>' +
-        homeBtn + homeResume + nameBtn + pack + setBtn + awardBtn +
+        homeBtn + homeResume + bgMenu + nameBtn + pack + setBtn + awardBtn +
       '</div>';
     }
     function topbarHtml() {
@@ -2087,6 +2105,14 @@
       }).join('');
       return '<section class="slide home"><div class="homeboard rules">' +
         '<h2>學校校規八大守則</h2><ol>' + list + '</ol></div></section>';
+    }
+    function stepBackdrop(dir) {
+      bgIndex = (bgIndex + dir + BACKDROPS.length) % BACKDROPS.length;
+      render();
+    }
+    function backdropHtml() {
+      const item = BACKDROPS[bgIndex] || BACKDROPS[0];
+      return '<section class="slide backdrop"><img src="' + item.src + '" alt="' + esc(item.alt) + '"></section>';
     }
     function homeHtml() {
       if (homeBoard === 1) return homeLogoHtml();
@@ -3011,6 +3037,7 @@
     function viewHtml() {
       switch (state.slide) {
         case 'home': return homeHtml();
+        case 'backdrop': return backdropHtml();
         case 'rules': return rulesHtml();
         case 'clip': return clipHtml();
         case 'award': return awardHtml();
@@ -3061,7 +3088,7 @@
       if (name === 'noop') return;
       if (name === 'menu') {
         state.menu = !state.menu;
-        if (!state.menu) { packOpen = false; charOpen = false; moleOpen = false; }
+        if (!state.menu) { packOpen = false; charOpen = false; moleOpen = false; bgOpen = false; }
         render();
         return;
       }
@@ -3081,13 +3108,27 @@
         render();
         return;
       }
+      if (name === 'bg-menu') {
+        bgOpen = !bgOpen;
+        render();
+        return;
+      }
       if (name === 'mole-group') return;
       state.menu = false;
       packOpen = false;
       charOpen = false;
       moleOpen = false;
+      bgOpen = false;
       if (name === 'enter') { state.slide = 'rules'; render(); return; }
       if (name === 'home') { homeBoard = 0; openSide('home', 'homeBack'); return; }
+      if (name === 'backdrop') {
+        const n = el ? +el.dataset.id : 0;
+        bgIndex = n >= 0 && n < BACKDROPS.length ? n : 0;
+        if (state.slide === 'backdrop') { render(); return; }
+        openSide('backdrop', 'backdropBack');
+        return;
+      }
+      if (name === 'backdrop-back') { closeSide('backdropBack'); return; }
       if (name === 'home-back') { closeSide('homeBack'); return; }
       if (name === 'rules') { state.slide = 'rules'; render(); return; }
       if (name === 'clip') { openSide('clip', 'clipBack'); return; }
@@ -3351,6 +3392,11 @@
         stepHome(e.key === 'ArrowRight' ? 1 : -1);
         return;
       }
+      if (state.slide === 'backdrop' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        stepBackdrop(e.key === 'ArrowRight' ? 1 : -1);
+        return;
+      }
       if (state.slide === 'play' || state.slide === 'countdown') {
         if (state.slide === 'play' && !e.repeat) {
           if (e.key === '1' || e.key === 'Numpad1') mark('correct');
@@ -3384,6 +3430,7 @@
         else if (state.slide === 'moledraw') act('mole-intro');
         else if (state.slide === 'molerank') act('mole-rank-back');
         else if (state.slide === 'award') act(state.awardGameId != null ? 'award-list' : 'award-back');
+        else if (state.slide === 'backdrop') act('backdrop-back');
         return;
       }
       if (e.key === 'Escape') {
@@ -3397,8 +3444,9 @@
         if (state.slide === 'moledraw') { act('mole-intro'); return; }
         if (state.slide === 'molerank') { act('mole-rank-back'); return; }
         if (state.slide === 'award') { act(state.awardGameId != null ? 'award-list' : 'award-back'); return; }
+        if (state.slide === 'backdrop') { act('backdrop-back'); return; }
         if (state.rankBack) { resumeRank(); return; }
-        if (state.menu) { state.menu = false; packOpen = false; charOpen = false; moleOpen = false; render(); }
+        if (state.menu) { state.menu = false; packOpen = false; charOpen = false; moleOpen = false; bgOpen = false; render(); }
         return;
       }
       if ((e.key === 'f' || e.key === 'F') && state.slide !== 'master') toggleFull();

@@ -109,6 +109,20 @@
       color: var(--ink);
     }
 
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 0;
+    }
+
+    input[type="date"]::-webkit-datetime-edit,
+    input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+    input[type="date"]::-webkit-date-and-time-value {
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
     input:focus, select:focus, textarea:focus {
       outline: 2px solid rgba(24, 136, 232, 0.35);
       border-color: var(--blue-500);
@@ -152,9 +166,12 @@
     }
 
     .app {
+      width: 100%;
+      max-width: 100%;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
 
     .topbar {
@@ -164,8 +181,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding: 14px 20px;
+      gap: 8px;
+      width: 100%;
+      max-width: 100%;
+      padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+      padding-top: max(10px, env(safe-area-inset-top));
       background: rgba(3, 19, 41, 0.94);
       color: #fff;
       backdrop-filter: blur(12px);
@@ -173,24 +193,22 @@
 
     .topbar-brand {
       display: flex;
-      flex-direction: column;
-      gap: 2px;
+      align-items: center;
+      min-width: 0;
     }
 
     .topbar-brand strong {
-      font-size: 20px;
+      font-size: 16px;
       letter-spacing: -0.04em;
-    }
-
-    .topbar-brand span {
-      color: rgba(255, 255, 255, 0.66);
-      font-size: 12px;
+      white-space: nowrap;
     }
 
     .topbar-nav {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 2px;
+      margin-left: auto;
+      flex: 0 0 auto;
     }
 
     .nav-btn, .logout-btn {
@@ -278,8 +296,9 @@
 
     .date-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 8px;
+      width: 100%;
     }
 
     .date-row label {
@@ -288,25 +307,27 @@
     }
 
     .date-row input {
+      display: block;
       margin-top: 3px;
-      padding: 7px 8px;
+      padding: 7px 4px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 12px;
       width: 100%;
       min-width: 0;
       max-width: 100%;
     }
 
     .week {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(32px, 1fr));
       gap: 4px;
       margin-bottom: 10px;
-      overflow-x: auto;
-      padding-bottom: 2px;
+      width: 100%;
     }
 
     .day-chip {
-      flex: 0 0 42px;
+      width: 100%;
+      min-width: 0;
       border: 1px solid var(--line);
       background: #fff;
       border-radius: 10px;
@@ -532,6 +553,8 @@
     }
 
     @media (max-width: 860px) {
+      .login-wrap { padding: 16px 12px; }
+      .login-card { padding: 22px 16px; border-radius: 18px; }
       .layout {
         grid-template-columns: minmax(0, 1fr);
         padding: 8px 8px 20px;
@@ -558,12 +581,18 @@
       }
       .timebox strong { font-size: 20px; }
       .topbar {
-        flex-wrap: wrap;
-        padding: 8px 10px;
-        gap: 8px;
+        flex-wrap: nowrap;
+        padding: 8px 8px;
+        gap: 4px;
       }
-      .topbar-brand strong { font-size: 16px; }
-      .nav-btn, .logout-btn { padding: 6px 8px; font-size: 13px; }
+      .topbar-brand strong { font-size: 14px; }
+      .nav-btn, .logout-btn {
+        padding: 6px 5px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .date-row input { font-size: 11px; }
+      .week { grid-template-columns: repeat(auto-fit, minmax(32px, 1fr)); }
       .day-head {
         margin-bottom: 8px;
         align-items: center;
@@ -572,6 +601,13 @@
       .day-head h2 { font-size: 16px; }
       .day-head p { display: none; }
       .stat { padding: 4px 8px; font-size: 11px; }
+    }
+
+    @media (max-width: 360px) {
+      .topbar-brand strong { font-size: 13px; }
+      .nav-btn, .logout-btn { padding: 5px 3px; font-size: 11px; }
+      .day-chip small { font-size: 8px; }
+      .day-chip strong { font-size: 12px; }
     }
   </style>
 </head>
@@ -600,7 +636,6 @@
     <header class="topbar">
       <div class="topbar-brand">
         <strong>Achiever AMS</strong>
-        <span id="session-label">未登入</span>
       </div>
       <nav class="topbar-nav">
         <button class="nav-btn active" type="button" data-view="appointments">會議安排</button>
@@ -837,7 +872,9 @@
         `;
       }).join("");
       const active = strip.querySelector(".day-chip.active");
-      if (active) active.scrollIntoView({ inline: "center", block: "nearest" });
+      if (active && strip.scrollWidth > strip.clientWidth) {
+        active.scrollIntoView({ inline: "center", block: "nearest" });
+      }
     }
 
     function renderTimeline() {
@@ -987,9 +1024,6 @@
       state.demo = demo;
       loginView.hidden = true;
       appView.hidden = false;
-      document.getElementById("session-label").textContent = demo
-        ? "示範畫面 · Vincent Chan"
-        : `${userId} · 已連接舊 AMS`;
       document.getElementById("mode-banner").hidden = !demo;
       render();
     }

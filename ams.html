@@ -742,6 +742,8 @@
       }
     ];
 
+    const SESSION_KEY = "ams.session";
+
     const state = {
       userId: "",
       token: "",
@@ -752,6 +754,28 @@
       meetings: [],
       staff: []
     };
+
+    function saveSession() {
+      if (!state.token) return;
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        token: state.token,
+        userId: state.userId || ""
+      }));
+    }
+
+    function clearSavedSession() {
+      localStorage.removeItem(SESSION_KEY);
+    }
+
+    function readSavedSession() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (!saved || !saved.token) return null;
+        return saved;
+      } catch (err) {
+        return null;
+      }
+    }
 
     const loginView = document.getElementById("login-view");
     const appView = document.getElementById("app-view");
@@ -964,7 +988,9 @@
       });
       const data = await response.json().catch(() => ({ ok: false, error: "伺服器沒有回傳資料。" }));
       if (!response.ok || data.ok === false) {
-        throw new Error(data.error || "讀取失敗。");
+        const err = new Error(data.error || "讀取失敗。");
+        err.status = response.status;
+        throw err;
       }
       return data;
     }
@@ -1033,12 +1059,40 @@
         try { await api("/api/logout", { token: state.token }); } catch (err) {}
       }
       state.token = "";
+      state.userId = "";
       state.meetings = [];
+      clearSavedSession();
       appView.hidden = true;
       loginView.hidden = false;
       loginForm.reset();
       loginError.hidden = true;
       setStatus("");
+    }
+
+    async function restoreSession() {
+      const saved = readSavedSession();
+      if (!saved) return;
+      state.token = saved.token;
+      state.userId = saved.userId || "";
+      loginView.hidden = true;
+      appView.hidden = false;
+      setDefaultDates();
+      showApp({ userId: state.userId, demo: false });
+      setStatus("正在恢復登入...");
+      try {
+        await refreshLive();
+      } catch (err) {
+        if (err.status === 401) {
+          state.token = "";
+          clearSavedSession();
+          appView.hidden = true;
+          loginView.hidden = false;
+          loginError.hidden = false;
+          loginError.textContent = "登入已過期，請重新登入。";
+          return;
+        }
+        setStatus(err.message);
+      }
     }
 
     async function refreshLive() {
@@ -1105,6 +1159,7 @@
         });
         state.token = data.token;
         showApp({ userId, demo: false });
+        saveSession();
         applyLiveData(data);
       } catch (err) {
         loginError.hidden = false;
@@ -1165,6 +1220,7 @@
     });
 
     setDefaultDates();
+    restoreSession();
   </script>
 </body>
 </html>

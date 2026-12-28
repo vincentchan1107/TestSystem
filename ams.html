@@ -407,7 +407,7 @@
       color: var(--navy-800);
     }
 
-    .timeline { display: grid; gap: 12px; }
+    .timeline { display: grid; gap: 8px; }
 
     .meeting {
       display: grid;
@@ -418,7 +418,18 @@
       border-radius: var(--radius);
       padding: 16px;
       box-shadow: var(--shadow);
+      cursor: pointer;
     }
+
+    .meeting-address {
+      margin-top: 4px;
+      color: var(--blue-700);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .meeting-detail { margin-top: 8px; }
 
     .timebox {
       border-right: 1px solid var(--line);
@@ -565,9 +576,10 @@
       .meeting {
         grid-template-columns: minmax(0, 1fr);
         padding: 10px;
-        gap: 6px;
+        gap: 4px;
         border-radius: 14px;
       }
+      .meeting-address { font-size: 13px; }
       .badges { margin: 4px 0; }
       .comments { margin-top: 8px; padding-top: 8px; }
       .meeting h3 { font-size: 16px; }
@@ -752,8 +764,13 @@
       selectedDate: "",
       selectedOwner: "Vincent Chan",
       meetings: [],
-      staff: []
+      staff: [],
+      expandedMeetings: {}
     };
+
+    function meetingKey(item) {
+      return [item.id || "", item.date || "", item.time || "", item.owner || "", item.company || ""].join("|");
+    }
 
     function saveSession() {
       if (!state.token) return;
@@ -910,7 +927,7 @@
 
       title.textContent = `${state.selectedDate}  ${weekdayLabel(state.selectedDate)}`;
       subtitle.textContent = meetings.length
-        ? "按時間排列，方便出門前一次過睇晒地址、Contact、Tel、Mobile、Email 同 Status。"
+        ? "點擊會議可打開詳細資料。"
         : "呢日未有會議安排。";
       stats.innerHTML = `
         <span class="stat">${meetings.length} 個會議</span>
@@ -922,8 +939,16 @@
         return;
       }
 
-      timeline.innerHTML = meetings.map((item) => `
-        <article class="meeting">
+      timeline.innerHTML = meetings.map((item) => {
+        const key = meetingKey(item);
+        const open = !!state.expandedMeetings[key];
+        const address = item.address
+          ? (open
+            ? `<a href="${mapsUrl(item.address)}" target="_blank" rel="noopener">${escapeHtml(item.address)}</a>`
+            : escapeHtml(item.address))
+          : "未有地址";
+        return `
+        <article class="meeting ${open ? "open" : ""}" data-meeting="${escapeHtml(key)}" aria-expanded="${open ? "true" : "false"}">
           <div class="timebox">
             <strong>${escapeHtml(item.time || "--:--")}</strong>
             <span>${escapeHtml(item.owner)}</span>
@@ -932,28 +957,31 @@
             <div class="meeting-top">
               <h3>${escapeHtml(item.company || "未有公司名稱")}</h3>
             </div>
-            <div class="badges">
-              <span class="badge case">${escapeHtml(item.type || "Appointment")}</span>
-              <span class="badge pending">${escapeHtml(item.status || "")}</span>
-              <span class="badge">${escapeHtml(item.id || "")}</span>
-            </div>
-            <div class="meta">
-              <div>${item.address ? `<a href="${mapsUrl(item.address)}" target="_blank" rel="noopener">${escapeHtml(item.address)}</a>` : "未有地址"}</div>
-              <div class="contact-grid">
-                <div><small>STATUS</small><b>${escapeHtml(item.status || "未有 Status")}</b></div>
-                <div><small>CONTACT</small><b>${escapeHtml(item.contact || "未有聯絡人")}</b></div>
-                <div><small>TEL</small>${(item.tel || item.phone) ? `<a href="tel:${escapeHtml(item.tel || item.phone)}">${escapeHtml(item.tel || item.phone)}</a>` : "<b>未有 Tel</b>"}</div>
-                <div><small>MOBILE</small>${item.mobile ? `<a href="tel:${escapeHtml(item.mobile)}">${escapeHtml(item.mobile)}</a>` : "<b>未有 Mobile</b>"}</div>
-                <div class="wide"><small>EMAIL</small>${item.email ? `<a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a>` : "<b>未有 Email</b>"}</div>
+            <div class="meeting-address">${address}</div>
+            <div class="meeting-detail" ${open ? "" : "hidden"}>
+              <div class="badges">
+                <span class="badge case">${escapeHtml(item.type || "Appointment")}</span>
+                <span class="badge pending">${escapeHtml(item.status || "")}</span>
+                <span class="badge">${escapeHtml(item.id || "")}</span>
               </div>
+              <div class="meta">
+                <div class="contact-grid">
+                  <div><small>STATUS</small><b>${escapeHtml(item.status || "未有 Status")}</b></div>
+                  <div><small>CONTACT</small><b>${escapeHtml(item.contact || "未有聯絡人")}</b></div>
+                  <div><small>TEL</small>${(item.tel || item.phone) ? `<a href="tel:${escapeHtml(item.tel || item.phone)}">${escapeHtml(item.tel || item.phone)}</a>` : "<b>未有 Tel</b>"}</div>
+                  <div><small>MOBILE</small>${item.mobile ? `<a href="tel:${escapeHtml(item.mobile)}">${escapeHtml(item.mobile)}</a>` : "<b>未有 Mobile</b>"}</div>
+                  <div class="wide"><small>EMAIL</small>${item.email ? `<a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a>` : "<b>未有 Email</b>"}</div>
+                </div>
+              </div>
+              <details class="comments">
+                <summary>Comments</summary>
+                <p>${escapeHtml(item.comments || "未有 comments。")}</p>
+              </details>
             </div>
-            <details class="comments">
-              <summary>Comments</summary>
-              <p>${escapeHtml(item.comments || "未有 comments。")}</p>
-            </details>
           </div>
         </article>
-      `).join("");
+      `;
+      }).join("");
     }
 
     function render() {
@@ -1204,6 +1232,15 @@
       const chip = event.target.closest("[data-date]");
       if (!chip) return;
       state.selectedDate = chip.dataset.date;
+      render();
+    });
+
+    document.getElementById("timeline").addEventListener("click", (event) => {
+      if (event.target.closest("a, summary, details, button")) return;
+      const card = event.target.closest("[data-meeting]");
+      if (!card) return;
+      const key = card.dataset.meeting;
+      state.expandedMeetings[key] = !state.expandedMeetings[key];
       render();
     });
 

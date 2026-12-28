@@ -32,6 +32,9 @@
     html, body {
       margin: 0;
       min-height: 100%;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     body {
@@ -96,6 +99,8 @@
 
     input, select, textarea {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       margin-top: 6px;
       border: 1px solid var(--line);
       border-radius: 12px;
@@ -213,12 +218,25 @@
     }
 
     .layout {
-      width: min(1180px, 100%);
+      width: 100%;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 12px 12px 28px;
       display: grid;
-      grid-template-columns: 240px 1fr;
+      grid-template-columns: 240px minmax(0, 1fr);
       gap: 12px;
+    }
+
+    .layout > *,
+    main,
+    .filters,
+    .date-row,
+    .date-row label,
+    .week,
+    .meeting,
+    .meta {
+      min-width: 0;
+      max-width: 100%;
     }
 
     .panel {
@@ -274,6 +292,9 @@
       padding: 7px 8px;
       border-radius: 10px;
       font-size: 13px;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .week {
@@ -444,19 +465,36 @@
 
     .contact-grid {
       display: grid;
-      grid-template-columns: 78px 1fr;
-      gap: 4px 10px;
-      margin-top: 2px;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 8px;
+      margin-top: 6px;
     }
 
-    .contact-grid dt {
+    .contact-grid div {
+      min-width: 0;
+      background: #f7fafc;
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+
+    .contact-grid .wide { grid-column: 1 / -1; }
+
+    .contact-grid small {
+      display: block;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.04em;
     }
 
-    .contact-grid dd { margin: 0; }
+    .contact-grid b,
+    .contact-grid a {
+      display: block;
+      margin-top: 1px;
+      font-size: 13px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
 
     .comments {
       margin-top: 12px;
@@ -495,18 +533,20 @@
 
     @media (max-width: 860px) {
       .layout {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         padding: 8px 8px 20px;
         gap: 8px;
       }
       .filters { position: static; padding: 8px; }
       .banner { margin: 8px 8px 0; padding: 8px 10px; }
       .meeting {
-        grid-template-columns: 1fr;
-        padding: 12px;
-        gap: 8px;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 10px;
+        gap: 6px;
         border-radius: 14px;
       }
+      .badges { margin: 4px 0; }
+      .comments { margin-top: 8px; padding-top: 8px; }
       .meeting h3 { font-size: 16px; }
       .timebox {
         border-right: 0;
@@ -524,9 +564,14 @@
       }
       .topbar-brand strong { font-size: 16px; }
       .nav-btn, .logout-btn { padding: 6px 8px; font-size: 13px; }
-      .day-head { margin-bottom: 8px; }
-      .day-head h2 { font-size: 18px; }
+      .day-head {
+        margin-bottom: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .day-head h2 { font-size: 16px; }
       .day-head p { display: none; }
+      .stat { padding: 4px 8px; font-size: 11px; }
     }
   </style>
 </head>
@@ -791,6 +836,8 @@
           </button>
         `;
       }).join("");
+      const active = strip.querySelector(".day-chip.active");
+      if (active) active.scrollIntoView({ inline: "center", block: "nearest" });
     }
 
     function renderTimeline() {
@@ -831,13 +878,13 @@
             </div>
             <div class="meta">
               <div>${item.address ? `<a href="${mapsUrl(item.address)}" target="_blank" rel="noopener">${escapeHtml(item.address)}</a>` : "未有地址"}</div>
-              <dl class="contact-grid">
-                <dt>STATUS</dt><dd>${escapeHtml(item.status || "未有 Status")}</dd>
-                <dt>CONTACT</dt><dd>${escapeHtml(item.contact || "未有聯絡人")}</dd>
-                <dt>TEL</dt><dd>${(item.tel || item.phone) ? `<a href="tel:${escapeHtml(item.tel || item.phone)}">${escapeHtml(item.tel || item.phone)}</a>` : "未有 Tel"}</dd>
-                <dt>MOBILE</dt><dd>${item.mobile ? `<a href="tel:${escapeHtml(item.mobile)}">${escapeHtml(item.mobile)}</a>` : "未有 Mobile"}</dd>
-                <dt>EMAIL</dt><dd>${item.email ? `<a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a>` : "未有 Email"}</dd>
-              </dl>
+              <div class="contact-grid">
+                <div><small>STATUS</small><b>${escapeHtml(item.status || "未有 Status")}</b></div>
+                <div><small>CONTACT</small><b>${escapeHtml(item.contact || "未有聯絡人")}</b></div>
+                <div><small>TEL</small>${(item.tel || item.phone) ? `<a href="tel:${escapeHtml(item.tel || item.phone)}">${escapeHtml(item.tel || item.phone)}</a>` : "<b>未有 Tel</b>"}</div>
+                <div><small>MOBILE</small>${item.mobile ? `<a href="tel:${escapeHtml(item.mobile)}">${escapeHtml(item.mobile)}</a>` : "<b>未有 Mobile</b>"}</div>
+                <div class="wide"><small>EMAIL</small>${item.email ? `<a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a>` : "<b>未有 Email</b>"}</div>
+              </div>
             </div>
             <details class="comments">
               <summary>Comments</summary>

@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>AMS 每日會議安排</title>
+  <style>
+    :root {
+      --navy-950: #031329;
+      --navy-900: #061b37;
+      --navy-800: #082852;
+      --blue-700: #0d5ca8;
+      --blue-500: #1888e8;
+      --cyan: #2eefff;
+      --cyan-soft: rgba(46, 239, 255, 0.16);
+      --ink: #122033;
+      --muted: #5b6b80;
+      --line: #d7e0ea;
+      --paper: #f4f7fb;
+      --card: #ffffff;
+      --ok: #0f8a5f;
+      --warn: #b86a00;
+      --danger: #c0392b;
+      --shadow: 0 16px 40px rgba(8, 40, 82, 0.12);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: Inter, "Microsoft JhengHei", "PingFang HK", "Noto Sans TC", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 420px at -10% -10%, rgba(24, 136, 232, 0.18), transparent 60%),
+        radial-gradient(700px 380px at 110% 0%, rgba(46, 239, 255, 0.12), transparent 55%),
+        var(--paper);
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+
+    .login-wrap {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      width: min(440px, 100%);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 32px 28px;
+    }
+
+    .brand-kicker {
+      margin: 0 0 8px;
+      color: var(--blue-700);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    .login-card h1 {
+      font-size: 32px;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+
+    .login-lead {
+      margin: 10px 0 24px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-800);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      margin-top: 6px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(24, 136, 232, 0.35);
+      border-color: var(--blue-500);
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: 800;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--navy-800);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--blue-700); }
+
+    .btn-ghost {
+      width: 100%;
+      margin-top: 10px;
+      background: transparent;
+      color: var(--navy-800);
+      border: 1px solid var(--line);
+    }
+
+    .login-note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .error {
+      margin: 0 0 12px;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .app {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+      background: rgba(3, 19, 41, 0.94);
+      color: #fff;
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .topbar-brand strong {
+      font-size: 20px;
+      letter-spacing: -0.04em;
+    }
+
+    .topbar-brand span {
+      color: rgba(255, 255, 255, 0.66);
+      font-size: 12px;
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn, .logout-btn {
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    .nav-btn.active, .nav-btn:hover, .logout-btn:hover {
+      background: rgba(46, 239, 255, 0.12);
+      color: #fff;
+    }
+
+    .banner {
+      margin: 16px 20px 0;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #fff6df;
+      color: #7a4d00;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .layout {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .filters {
+      padding: 18px;
+      height: fit-content;
+      position: sticky;
+      top: 78px;
+    }
+
+    .filters h2 {
+      font-size: 16px;
+      margin-bottom: 14px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 14px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .check-row input { width: auto; margin: 0; }
+
+    .week {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .day-chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .day-chip small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .day-chip strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 18px;
+    }
+
+    .day-chip em {
+      display: inline-block;
+      margin-top: 6px;
+      min-width: 22px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #eef3f8;
+      color: var(--muted);
+      font-style: normal;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .day-chip.has-meet em {
+      background: var(--cyan-soft);
+      color: var(--navy-800);
+    }
+
+    .day-chip.active {
+      background: var(--navy-800);
+      border-color: var(--navy-800);
+      color: #fff;
+    }
+
+    .day-chip.active small,
+    .day-chip.active em { color: #fff; }
+    .day-chip.active em { background: rgba(255, 255, 255, 0.16); }
+
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .day-head h2 {
+      font-size: 28px;
+      letter-spacing: -0.04em;
+    }
+
+    .day-head p { color: var(--muted); margin-top: 4px; }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy-800);
+    }
+
+    .timeline { display: grid; gap: 12px; }
+
+    .meeting {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 14px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .timebox {
+      border-right: 1px solid var(--line);
+      padding-right: 12px;
+    }
+
+    .timebox strong {
+      display: block;
+      font-size: 26px;
+      letter-spacing: -0.04em;
+      color: var(--navy-800);
+    }
+
+    .timebox span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .meeting-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .meeting h3 {
+      font-size: 20px;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+    }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+
+    .badge {
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #eef3f8;
+      color: var(--navy-800);
+    }
+
+    .badge.pending { background: #fff1d6; color: var(--warn); }
+    .badge.case { background: #e5f3ff; color: var(--blue-700); }
+
+    .meta {
+      display: grid;
+      gap: 6px;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .meta a {
+      color: var(--blue-700);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .meta a:hover { text-decoration: underline; }
+
+    .comments {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .comments summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--navy-800);
+    }
+
+    .comments p {
+      margin-top: 8px;
+      color: var(--muted);
+    }
+
+    .empty, .placeholder {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      background: #fff;
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+    }
+
+    .next-list { display: grid; gap: 10px; }
+
+    .next-item {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .filters { position: static; }
+      .week { grid-template-columns: repeat(4, 1fr); }
+      .meeting { grid-template-columns: 1fr; }
+      .timebox {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 0 0 10px;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+      }
+      .topbar { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <section id="login-view" class="login-wrap">
+    <form id="login-form" class="login-card">
+      <p class="brand-kicker">Achiever AMS</p>
+      <h1>每日會議安排</h1>
+      <p class="login-lead">這個 GitHub 頁面可以睇會議畫面。登入舊 AMS 讀取真實資料，請用本機 start.bat。</p>
+      <p id="login-error" class="error" hidden></p>
+      <label>
+        User ID
+        <input id="user-id" name="userId" type="text" autocomplete="username" required>
+      </label>
+      <label>
+        Password
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="btn btn-primary" type="submit">登入並讀取會議</button>
+      <button id="demo-btn" class="btn btn-ghost" type="button">先睇示範畫面</button>
+      <p class="login-note">GitHub Pages 不能直接登入舊 AMS。請在本機雙擊 start.bat，再開 http://127.0.0.1:8765/ 。</p>
+    </form>
+  </section>
+
+  <section id="app-view" class="app" hidden>
+    <header class="topbar">
+      <div class="topbar-brand">
+        <strong>Achiever AMS</strong>
+        <span id="session-label">未登入</span>
+      </div>
+      <nav class="topbar-nav">
+        <button class="nav-btn active" type="button" data-view="appointments">會議安排</button>
+        <button class="nav-btn" type="button" data-view="next-action">Next-Action</button>
+        <button id="logout-btn" class="logout-btn" type="button">登出</button>
+      </nav>
+    </header>
+
+    <p id="mode-banner" class="banner" hidden>而家係示範資料，方便你確認每日會議排版。</p>
+    <p id="status-banner" class="banner" hidden></p>
+
+    <div class="layout">
+      <aside class="panel filters">
+        <h2>篩選</h2>
+        <label>
+          搜尋公司 / 聯絡人 / 電話
+          <input id="search-input" type="search" placeholder="例如 Kodak、Ming Lee">
+        </label>
+        <label>
+          For
+          <select id="for-select">
+            <option value="">全部同事</option>
+          </select>
+        </label>
+        <label class="check-row">
+          <input id="team-check" type="checkbox">
+          Team
+        </label>
+        <label>
+          From
+          <input id="from-date" type="date">
+        </label>
+        <label>
+          To
+          <input id="to-date" type="date">
+        </label>
+        <button id="refresh-btn" class="btn btn-primary" type="button">Refresh</button>
+      </aside>
+
+      <main>
+        <div id="appointments-view">
+          <div id="week-strip" class="week"></div>
+          <div class="day-head">
+            <div>
+              <h2 id="day-title">會議安排</h2>
+              <p id="day-subtitle"></p>
+            </div>
+            <div id="day-stats" class="stats"></div>
+          </div>
+          <div id="timeline" class="timeline"></div>
+        </div>
+
+        <div id="next-action-view" hidden>
+          <div class="day-head">
+            <div>
+              <h2>Next-Action</h2>
+              <p>由舊 AMS 讀取 Next-Action。</p>
+            </div>
+          </div>
+          <div id="next-action-list" class="placeholder">登入後會顯示 Next-Action。</div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <script>
+    const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+
+    const DEMO_MEETINGS = [
+      {
+        id: "A2620031",
+        owner: "Vincent Chan",
+        type: "New Case",
+        status: "Pending",
+        date: "2026-12-28",
+        time: "14:30",
+        company: "BOO GIE GARMENT FACTORY LTD",
+        address: "Room 4-5, 11/F Kodak House 2, 39/F North Point, Hong Kong",
+        phone: "21037830",
+        contact: "Ming Lee",
+        comments: ""
+      },
+      {
+        id: "A2620196",
+        owner: "Vincent Chan",
+        type: "New Case",
+        status: "Pending",
+        date: "2026-12-28",
+        time: "16:00",
+        company: "INGRID MILLET LIMITED",
+        address: "德己立街17-19德和大廈",
+        phone: "22010041",
+        contact: "Mr Alan Au",
+        comments: ""
+      },
+      {
+        id: "A2620102",
+        owner: "Vincent Chan",
+        type: "New Case",
+        status: "Pending",
+        date: "2026-12-29",
+        time: "10:30",
+        company: "WILSON INT'L FROZEN FOODS (HK) LTD",
+        address: "RM 4C-F FLOOR 21 NAN FUNG CENTRE NO.264 CASTLE PEAK ROAD - TSUEN WAN TSUEN WAN, NT",
+        phone: "36780283",
+        contact: "MR Derek Yim",
+        comments: ""
+      }
+    ];
+
+    const state = {
+      userId: "",
+      token: "",
+      demo: false,
+      view: "appointments",
+      selectedDate: "",
+      meetings: []
+    };
+
+    const loginView = document.getElementById("login-view");
+    const appView = document.getElementById("app-view");
+    const loginForm = document.getElementById("login-form");
+    const loginError = document.getElementById("login-error");
+    const loginButton = loginForm.querySelector("button[type=submit]");
+
+    function todayIso() {
+      return formatDate(new Date());
+    }
+
+    function addDaysFromToday(days) {
+      const date = new Date();
+      date.setDate(date.getDate() + days);
+      return formatDate(date);
+    }
+
+    function parseDate(value) {
+      const [y, m, d] = value.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(value, days) {
+      const date = parseDate(value);
+      date.setDate(date.getDate() + days);
+      return formatDate(date);
+    }
+
+    function weekdayLabel(value) {
+      return "星期" + WEEKDAYS[parseDate(value).getDay()];
+    }
+
+    function mapsUrl(address) {
+      return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(address || "");
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function currentFilters() {
+      return {
+        from: document.getElementById("from-date").value,
+        to: document.getElementById("to-date").value,
+        for: document.getElementById("for-select").value,
+        team: document.getElementById("team-check").checked
+      };
+    }
+
+    function setDefaultDates() {
+      const from = document.getElementById("from-date");
+      const to = document.getElementById("to-date");
+      if (!from.value) from.value = todayIso();
+      if (!to.value) to.value = addDaysFromToday(7);
+    }
+
+    function setStatus(message) {
+      const banner = document.getElementById("status-banner");
+      banner.hidden = !message;
+      banner.textContent = message || "";
+    }
+
+    function fillStaff(staff, selected) {
+      const select = document.getElementById("for-select");
+      const options = Array.isArray(staff) ? staff : [];
+      if (!options.length) {
+        select.innerHTML = `<option value="">全部同事</option>`;
+        return;
+      }
+      select.innerHTML = options.map((item) => {
+        const value = item.value ?? "";
+        const label = item.label || value || "全部同事";
+        return `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`;
+      }).join("");
+      if (selected) select.value = selected;
+    }
+
+    function filteredMeetings() {
+      const search = document.getElementById("search-input").value.trim().toLowerCase();
+      const owner = document.getElementById("for-select").value;
+      const from = document.getElementById("from-date").value;
+      const to = document.getElementById("to-date").value;
+
+      return state.meetings
+        .filter((item) => !item.date || (item.date >= from && item.date <= to))
+        .filter((item) => {
+          if (!state.demo || !owner || owner === "all") return true;
+          return item.owner === owner;
+        })
+        .filter((item) => {
+          if (!search) return true;
+          return [item.company, item.contact, item.phone, item.address, item.id, item.owner]
+            .join(" ")
+            .toLowerCase()
+            .includes(search);
+        })
+        .sort((a, b) => ((a.date || "") + (a.time || "")).localeCompare((b.date || "") + (b.time || "")));
+    }
+
+    function datesInRange() {
+      const from = document.getElementById("from-date").value;
+      const to = document.getElementById("to-date").value;
+      const dates = [];
+      let cursor = from;
+      while (cursor && to && cursor <= to && dates.length < 31) {
+        dates.push(cursor);
+        cursor = addDays(cursor, 1);
+      }
+      return dates;
+    }
+
+    function renderWeek() {
+      const meetings = filteredMeetings();
+      const strip = document.getElementById("week-strip");
+      strip.innerHTML = datesInRange().map((date) => {
+        const count = meetings.filter((item) => item.date === date).length;
+        const day = parseDate(date);
+        return `
+          <button class="day-chip ${date === state.selectedDate ? "active" : ""} ${count ? "has-meet" : ""}" type="button" data-date="${date}">
+            <small>${weekdayLabel(date)}</small>
+            <strong>${day.getDate()}</strong>
+            <em>${count}</em>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderTimeline() {
+      const meetings = filteredMeetings().filter((item) => item.date === state.selectedDate);
+      const title = document.getElementById("day-title");
+      const subtitle = document.getElementById("day-subtitle");
+      const stats = document.getElementById("day-stats");
+      const timeline = document.getElementById("timeline");
+
+      title.textContent = `${state.selectedDate}  ${weekdayLabel(state.selectedDate)}`;
+      subtitle.textContent = meetings.length
+        ? "按時間排列，方便出門前一次過睇晒地址、電話同聯絡人。"
+        : "呢日未有會議安排。";
+      stats.innerHTML = `
+        <span class="stat">${meetings.length} 個會議</span>
+        <span class="stat">${meetings.filter((item) => item.status === "Pending").length} 個 Pending</span>
+      `;
+
+      if (!meetings.length) {
+        timeline.innerHTML = `<div class="empty">呢日沒有會議。可以喺上面揀其他日子。</div>`;
+        return;
+      }
+
+      timeline.innerHTML = meetings.map((item) => `
+        <article class="meeting">
+          <div class="timebox">
+            <strong>${escapeHtml(item.time || "--:--")}</strong>
+            <span>${escapeHtml(item.owner)}</span>
+          </div>
+          <div>
+            <div class="meeting-top">
+              <h3>${escapeHtml(item.company || "未有公司名稱")}</h3>
+            </div>
+            <div class="badges">
+              <span class="badge case">${escapeHtml(item.type || "Appointment")}</span>
+              <span class="badge pending">${escapeHtml(item.status || "")}</span>
+              <span class="badge">${escapeHtml(item.id || "")}</span>
+            </div>
+            <div class="meta">
+              <div>${item.address ? `<a href="${mapsUrl(item.address)}" target="_blank" rel="noopener">${escapeHtml(item.address)}</a>` : "未有地址"}</div>
+              <div>${item.phone ? `<a href="tel:${escapeHtml(item.phone)}">${escapeHtml(item.phone)}</a>` : "未有電話"} · ${escapeHtml(item.contact || "未有聯絡人")}</div>
+            </div>
+            <details class="comments">
+              <summary>Comments</summary>
+              <p>${escapeHtml(item.comments || "未有 comments。")}</p>
+            </details>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function render() {
+      const dates = datesInRange();
+      if (!dates.length) return;
+      if (!dates.includes(state.selectedDate)) {
+        const withMeetings = dates.find((date) => filteredMeetings().some((item) => item.date === date));
+        state.selectedDate = withMeetings || dates[0];
+      }
+      const search = document.getElementById("search-input").value.trim();
+      if (search) {
+        const matches = filteredMeetings();
+        if (matches.length && !matches.some((item) => item.date === state.selectedDate)) {
+          state.selectedDate = matches[0].date;
+        }
+      }
+      renderWeek();
+      renderTimeline();
+    }
+
+    async function api(path, payload) {
+      if (location.protocol === "file:") {
+        throw new Error("請用 start.bat 開啟，不要直接打開 HTML 檔。");
+      }
+      if (location.hostname.endsWith("github.io")) {
+        throw new Error("GitHub Pages 不能登入舊 AMS。請用本機 start.bat 開啟 http://127.0.0.1:8765/ 。");
+      }
+      const response = await fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload || {})
+      });
+      const data = await response.json().catch(() => ({ ok: false, error: "伺服器沒有回傳資料。" }));
+      if (!response.ok || data.ok === false) {
+        throw new Error(data.error || "讀取失敗。");
+      }
+      return data;
+    }
+
+    function applyLiveData(data) {
+      state.meetings = data.meetings || [];
+      if (data.filters) {
+        if (data.filters.from) document.getElementById("from-date").value = data.filters.from;
+        if (data.filters.to) document.getElementById("to-date").value = data.filters.to;
+        document.getElementById("team-check").checked = Boolean(data.filters.team);
+      }
+      fillStaff(data.staff, data.filters && data.filters.for);
+      setStatus(state.meetings.length ? "" : "已登入舊 AMS，但呢段日子未讀到會議。可以改日期再 Refresh。");
+      render();
+    }
+
+    function showApp({ userId, demo }) {
+      state.userId = userId;
+      state.demo = demo;
+      loginView.hidden = true;
+      appView.hidden = false;
+      document.getElementById("session-label").textContent = demo
+        ? "示範畫面 · Vincent Chan"
+        : `${userId} · 已連接舊 AMS`;
+      document.getElementById("mode-banner").hidden = !demo;
+      render();
+    }
+
+    async function showLogin() {
+      if (state.token) {
+        try { await api("/api/logout", { token: state.token }); } catch (err) {}
+      }
+      state.token = "";
+      state.meetings = [];
+      appView.hidden = true;
+      loginView.hidden = false;
+      loginForm.reset();
+      loginError.hidden = true;
+      setStatus("");
+    }
+
+    async function refreshLive() {
+      if (state.demo) {
+        render();
+        return;
+      }
+      setStatus("正在由舊 AMS 讀取會議...");
+      const data = await api("/api/appointments", {
+        token: state.token,
+        filters: currentFilters()
+      });
+      applyLiveData(data);
+    }
+
+    async function loadNextActions() {
+      const box = document.getElementById("next-action-list");
+      if (state.demo) {
+        box.className = "placeholder";
+        box.textContent = "示範畫面未連接 Next-Action。";
+        return;
+      }
+      box.className = "placeholder";
+      box.textContent = "正在讀取 Next-Action...";
+      try {
+        const data = await api("/api/next-actions", { token: state.token });
+        const items = data.items || [];
+        if (!items.length) {
+          box.textContent = "未有 Next-Action 資料。";
+          return;
+        }
+        box.className = "next-list";
+        box.innerHTML = items.map((item) => `<div class="next-item">${escapeHtml(item.text || Object.values(item).join(" · "))}</div>`).join("");
+      } catch (err) {
+        box.className = "placeholder";
+        box.textContent = err.message;
+      }
+    }
+
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const userId = document.getElementById("user-id").value.trim();
+      const password = document.getElementById("password").value;
+      if (!userId || !password) {
+        loginError.hidden = false;
+        loginError.textContent = "請輸入 User ID 同 Password。";
+        return;
+      }
+      loginError.hidden = true;
+      loginButton.disabled = true;
+      loginButton.textContent = "正在登入舊 AMS...";
+      setDefaultDates();
+      try {
+        const data = await api("/api/login", {
+          userId,
+          password,
+          filters: currentFilters()
+        });
+        state.token = data.token;
+        showApp({ userId, demo: false });
+        applyLiveData(data);
+      } catch (err) {
+        loginError.hidden = false;
+        loginError.textContent = err.message;
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "登入並讀取會議";
+        document.getElementById("password").value = "";
+      }
+    });
+
+    document.getElementById("demo-btn").addEventListener("click", () => {
+      state.meetings = DEMO_MEETINGS.slice();
+      document.getElementById("from-date").value = "2026-12-25";
+      document.getElementById("to-date").value = "2027-01-01";
+      fillStaff([{ value: "Vincent Chan", label: "Vincent Chan" }], "Vincent Chan");
+      showApp({ userId: "demo", demo: true });
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", showLogin);
+    document.getElementById("refresh-btn").addEventListener("click", async () => {
+      try {
+        await refreshLive();
+      } catch (err) {
+        setStatus(err.message);
+      }
+    });
+    document.getElementById("search-input").addEventListener("input", render);
+    document.getElementById("for-select").addEventListener("change", () => {
+      if (state.demo) render();
+    });
+    document.getElementById("from-date").addEventListener("change", render);
+    document.getElementById("to-date").addEventListener("change", render);
+
+    document.getElementById("week-strip").addEventListener("click", (event) => {
+      const chip = event.target.closest("[data-date]");
+      if (!chip) return;
+      state.selectedDate = chip.dataset.date;
+      render();
+    });
+
+    document.querySelectorAll("[data-view]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.view = button.dataset.view;
+        document.querySelectorAll("[data-view]").forEach((item) => {
+          item.classList.toggle("active", item === button);
+        });
+        document.getElementById("appointments-view").hidden = state.view !== "appointments";
+        document.getElementById("next-action-view").hidden = state.view !== "next-action";
+        if (state.view === "next-action") loadNextActions();
+      });
+    });
+
+    setDefaultDates();
+  </script>
+</body>
+</html>

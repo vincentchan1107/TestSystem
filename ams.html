@@ -215,10 +215,10 @@
     .layout {
       width: min(1180px, 100%);
       margin: 0 auto;
-      padding: 18px 20px 40px;
+      padding: 12px 12px 28px;
       display: grid;
-      grid-template-columns: 280px 1fr;
-      gap: 18px;
+      grid-template-columns: 240px 1fr;
+      gap: 12px;
     }
 
     .panel {
@@ -229,22 +229,17 @@
     }
 
     .filters {
-      padding: 18px;
+      padding: 10px;
       height: fit-content;
       position: sticky;
-      top: 78px;
-    }
-
-    .filters h2 {
-      font-size: 16px;
-      margin-bottom: 14px;
+      top: 64px;
     }
 
     .sales-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin: -4px 0 14px;
+      gap: 4px;
+      margin: 0 0 8px;
     }
 
     .sales-chip {
@@ -252,8 +247,8 @@
       background: #fff;
       color: var(--navy-800);
       border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 12px;
+      padding: 4px 8px;
+      font-size: 11px;
       font-weight: 800;
     }
 
@@ -263,55 +258,64 @@
       border-color: var(--navy-800);
     }
 
-    .check-row {
-      display: flex;
-      align-items: center;
+    .date-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin: 4px 0 14px;
-      font-size: 14px;
-      font-weight: 700;
     }
 
-    .check-row input { width: auto; margin: 0; }
+    .date-row label {
+      margin: 0;
+      font-size: 11px;
+    }
+
+    .date-row input {
+      margin-top: 3px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
 
     .week {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
-      gap: 8px;
-      margin-bottom: 16px;
+      display: flex;
+      gap: 4px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      padding-bottom: 2px;
     }
 
     .day-chip {
+      flex: 0 0 42px;
       border: 1px solid var(--line);
       background: #fff;
-      border-radius: 14px;
-      padding: 10px 6px;
+      border-radius: 10px;
+      padding: 5px 2px;
       text-align: center;
     }
 
     .day-chip small {
       display: block;
       color: var(--muted);
-      font-size: 11px;
+      font-size: 9px;
       font-weight: 700;
     }
 
     .day-chip strong {
       display: block;
-      margin-top: 4px;
-      font-size: 18px;
+      margin-top: 1px;
+      font-size: 14px;
     }
 
     .day-chip em {
       display: inline-block;
-      margin-top: 6px;
-      min-width: 22px;
-      padding: 2px 6px;
+      margin-top: 2px;
+      min-width: 16px;
+      padding: 0 4px;
       border-radius: 999px;
       background: #eef3f8;
       color: var(--muted);
       font-style: normal;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
     }
 
@@ -339,7 +343,7 @@
     }
 
     .day-head h2 {
-      font-size: 28px;
+      font-size: 20px;
       letter-spacing: -0.04em;
     }
 
@@ -490,19 +494,39 @@
     }
 
     @media (max-width: 860px) {
-      .layout { grid-template-columns: 1fr; }
-      .filters { position: static; }
-      .week { grid-template-columns: repeat(4, 1fr); }
-      .meeting { grid-template-columns: 1fr; }
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 8px 8px 20px;
+        gap: 8px;
+      }
+      .filters { position: static; padding: 8px; }
+      .banner { margin: 8px 8px 0; padding: 8px 10px; }
+      .meeting {
+        grid-template-columns: 1fr;
+        padding: 12px;
+        gap: 8px;
+        border-radius: 14px;
+      }
+      .meeting h3 { font-size: 16px; }
       .timebox {
         border-right: 0;
         border-bottom: 1px solid var(--line);
-        padding: 0 0 10px;
+        padding: 0 0 8px;
         display: flex;
         align-items: baseline;
         gap: 8px;
       }
-      .topbar { flex-wrap: wrap; }
+      .timebox strong { font-size: 20px; }
+      .topbar {
+        flex-wrap: wrap;
+        padding: 8px 10px;
+        gap: 8px;
+      }
+      .topbar-brand strong { font-size: 16px; }
+      .nav-btn, .logout-btn { padding: 6px 8px; font-size: 13px; }
+      .day-head { margin-bottom: 8px; }
+      .day-head h2 { font-size: 18px; }
+      .day-head p { display: none; }
     }
   </style>
 </head>
@@ -545,32 +569,17 @@
 
     <div class="layout">
       <aside class="panel filters">
-        <h2>篩選</h2>
-        <label>
-          搜尋公司 / 聯絡人 / 電話 / Email
-          <input id="search-input" type="search" placeholder="例如 Kodak、Ming Lee">
-        </label>
-        <label>
-          For
-          <select id="for-select">
-            <option value="Vincent Chan" selected>Vincent Chan</option>
-            <option value="">全部同事</option>
-          </select>
-        </label>
         <div id="sales-chips" class="sales-chips"></div>
-        <label class="check-row">
-          <input id="team-check" type="checkbox">
-          Team
-        </label>
-        <label>
-          From
-          <input id="from-date" type="date">
-        </label>
-        <label>
-          To
-          <input id="to-date" type="date">
-        </label>
-        <button id="refresh-btn" class="btn btn-primary" type="button">Refresh</button>
+        <div class="date-row">
+          <label>
+            From
+            <input id="from-date" type="date">
+          </label>
+          <label>
+            To
+            <input id="to-date" type="date">
+          </label>
+        </div>
       </aside>
 
       <main>
@@ -659,6 +668,7 @@
       demo: false,
       view: "appointments",
       selectedDate: "",
+      selectedOwner: "Vincent Chan",
       meetings: [],
       staff: []
     };
@@ -717,8 +727,8 @@
       return {
         from: document.getElementById("from-date").value,
         to: document.getElementById("to-date").value,
-        for: document.getElementById("for-select").value,
-        team: document.getElementById("team-check").checked
+        for: state.selectedOwner || "Vincent Chan",
+        team: false
       };
     }
 
@@ -736,25 +746,13 @@
     }
 
     function fillStaff(staff, selected) {
-      const select = document.getElementById("for-select");
-      const options = Array.isArray(staff) ? staff : [];
-      if (!options.length) {
-        select.innerHTML = `<option value="Vincent Chan">Vincent Chan</option><option value="">全部同事</option>`;
-        select.value = selected || "Vincent Chan";
-        return;
-      }
-      select.innerHTML = options.map((item) => {
-        const value = item.value ?? "";
-        const label = item.label || value || "全部同事";
-        return `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`;
-      }).join("");
-      if (selected !== undefined && selected !== null) select.value = selected;
-      else select.value = "Vincent Chan";
+      state.staff = Array.isArray(staff) ? staff : [];
+      if (selected !== undefined && selected !== null) state.selectedOwner = selected;
+      else if (!state.selectedOwner) state.selectedOwner = "Vincent Chan";
     }
 
     function filteredMeetings() {
-      const search = document.getElementById("search-input").value.trim().toLowerCase();
-      const owner = document.getElementById("for-select").value;
+      const owner = state.selectedOwner || "";
       const from = document.getElementById("from-date").value;
       const to = document.getElementById("to-date").value;
 
@@ -763,13 +761,6 @@
         .filter((item) => {
           if (!owner || owner === "all") return true;
           return (item.owner || "").trim() === owner.trim();
-        })
-        .filter((item) => {
-          if (!search) return true;
-          return [item.company, item.contact, item.phone, item.tel, item.mobile, item.email, item.status, item.address, item.id, item.owner]
-            .join(" ")
-            .toLowerCase()
-            .includes(search);
         })
         .sort((a, b) => ((a.date || "") + (a.time || "")).localeCompare((b.date || "") + (b.time || "")));
     }
@@ -865,16 +856,9 @@
         document.getElementById("timeline").innerHTML = `<div class="empty">請先選擇 From 同 To 日期。</div>`;
         return;
       }
+      if (!state.selectedDate) state.selectedDate = todayIso();
       if (!dates.includes(state.selectedDate)) {
-        const withMeetings = dates.find((date) => filteredMeetings().some((item) => item.date === date));
-        state.selectedDate = withMeetings || dates[0];
-      }
-      const search = document.getElementById("search-input").value.trim();
-      if (search) {
-        const matches = filteredMeetings();
-        if (matches.length && !matches.some((item) => item.date === state.selectedDate)) {
-          state.selectedDate = matches[0].date;
-        }
+        state.selectedDate = dates.includes(todayIso()) ? todayIso() : dates[0];
       }
       renderSalesChips();
       renderWeek();
@@ -910,12 +894,11 @@
       if (data.filters) {
         if (isIsoDate(data.filters.from)) document.getElementById("from-date").value = data.filters.from;
         if (isIsoDate(data.filters.to)) document.getElementById("to-date").value = data.filters.to;
-        document.getElementById("team-check").checked = Boolean(data.filters.team);
       }
       setDefaultDates();
-      fillStaff(data.staff, data.filters && Object.prototype.hasOwnProperty.call(data.filters, "for") ? data.filters.for : "Vincent Chan");
-      state.staff = data.staff || [];
-      setStatus(state.meetings.length ? "" : "已登入舊 AMS，但呢段日子未讀到會議。可以改日期再 Refresh。");
+      fillStaff(data.staff, state.selectedOwner || "Vincent Chan");
+      if (!state.selectedDate) state.selectedDate = todayIso();
+      setStatus(state.meetings.length ? "" : "已登入舊 AMS，但今日未讀到會議。可以改日期再睇。");
       render();
     }
 
@@ -938,7 +921,7 @@
     function renderSalesChips() {
       const box = document.getElementById("sales-chips");
       if (!box) return;
-      const selected = document.getElementById("for-select").value;
+      const selected = state.selectedOwner || "";
       const counts = salesCounts();
       const names = Object.keys(counts);
       if (!names.length) {
@@ -1054,20 +1037,14 @@
 
     document.getElementById("demo-btn").addEventListener("click", () => {
       state.meetings = DEMO_MEETINGS.slice();
-      document.getElementById("from-date").value = "2026-12-25";
-      document.getElementById("to-date").value = "2027-01-01";
+      document.getElementById("from-date").value = todayIso();
+      document.getElementById("to-date").value = addDaysFromToday(7);
       fillStaff([{ value: "Vincent Chan", label: "Vincent Chan" }], "Vincent Chan");
+      state.selectedDate = todayIso();
       showApp({ userId: "demo", demo: true });
     });
 
     document.getElementById("logout-btn").addEventListener("click", showLogin);
-    document.getElementById("refresh-btn").addEventListener("click", async () => {
-      try {
-        await refreshLive();
-      } catch (err) {
-        setStatus(err.message);
-      }
-    });
     async function applyFilterChange() {
       try {
         if (state.demo) render();
@@ -1077,15 +1054,13 @@
       }
     }
 
-    document.getElementById("search-input").addEventListener("input", render);
-    document.getElementById("for-select").addEventListener("change", render);
     document.getElementById("sales-chips").addEventListener("click", (event) => {
       const chip = event.target.closest("[data-sales]");
       if (!chip) return;
-      document.getElementById("for-select").value = chip.dataset.sales;
+      state.selectedOwner = chip.dataset.sales;
+      state.selectedDate = todayIso();
       render();
     });
-    document.getElementById("team-check").addEventListener("change", applyFilterChange);
     document.getElementById("from-date").addEventListener("change", applyFilterChange);
     document.getElementById("to-date").addEventListener("change", applyFilterChange);
 

@@ -240,6 +240,29 @@
       margin-bottom: 14px;
     }
 
+    .sales-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: -4px 0 14px;
+    }
+
+    .sales-chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--navy-800);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .sales-chip.active {
+      background: var(--navy-800);
+      color: #fff;
+      border-color: var(--navy-800);
+    }
+
     .check-row {
       display: flex;
       align-items: center;
@@ -415,6 +438,22 @@
 
     .meta a:hover { text-decoration: underline; }
 
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 4px 10px;
+      margin-top: 2px;
+    }
+
+    .contact-grid dt {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .contact-grid dd { margin: 0; }
+
     .comments {
       margin-top: 12px;
       padding-top: 12px;
@@ -472,7 +511,7 @@
     <form id="login-form" class="login-card">
       <p class="brand-kicker">Achiever AMS</p>
       <h1>每日會議安排</h1>
-      <p class="login-lead">這個 GitHub 頁面可以睇會議畫面。登入舊 AMS 讀取真實資料，請用本機 start.bat。</p>
+      <p class="login-lead">輸入舊 AMS 的 User ID 同 Password，就會讀取每日會議安排。</p>
       <p id="login-error" class="error" hidden></p>
       <label>
         User ID
@@ -484,7 +523,7 @@
       </label>
       <button class="btn btn-primary" type="submit">登入並讀取會議</button>
       <button id="demo-btn" class="btn btn-ghost" type="button">先睇示範畫面</button>
-      <p class="login-note">GitHub Pages 不能直接登入舊 AMS。請在本機雙擊 start.bat，再開 http://127.0.0.1:8765/ 。</p>
+      <p class="login-note">手機請打開 GitHub 的 ams.html。這部電腦要保持開機，並開住對外連線。密碼只會送到這部電腦，再登入舊 AMS，不會寫入這個 HTML 檔。</p>
     </form>
   </section>
 
@@ -508,15 +547,17 @@
       <aside class="panel filters">
         <h2>篩選</h2>
         <label>
-          搜尋公司 / 聯絡人 / 電話
+          搜尋公司 / 聯絡人 / 電話 / Email
           <input id="search-input" type="search" placeholder="例如 Kodak、Ming Lee">
         </label>
         <label>
           For
           <select id="for-select">
+            <option value="Vincent Chan" selected>Vincent Chan</option>
             <option value="">全部同事</option>
           </select>
         </label>
+        <div id="sales-chips" class="sales-chips"></div>
         <label class="check-row">
           <input id="team-check" type="checkbox">
           Team
@@ -572,6 +613,9 @@
         company: "BOO GIE GARMENT FACTORY LTD",
         address: "Room 4-5, 11/F Kodak House 2, 39/F North Point, Hong Kong",
         phone: "21037830",
+        tel: "21037830",
+        mobile: "91234567",
+        email: "ming.lee@boogie.example",
         contact: "Ming Lee",
         comments: ""
       },
@@ -585,6 +629,9 @@
         company: "INGRID MILLET LIMITED",
         address: "德己立街17-19德和大廈",
         phone: "22010041",
+        tel: "22010041",
+        mobile: "62345678",
+        email: "alan.au@ingridmillet.example",
         contact: "Mr Alan Au",
         comments: ""
       },
@@ -598,6 +645,9 @@
         company: "WILSON INT'L FROZEN FOODS (HK) LTD",
         address: "RM 4C-F FLOOR 21 NAN FUNG CENTRE NO.264 CASTLE PEAK ROAD - TSUEN WAN TSUEN WAN, NT",
         phone: "36780283",
+        tel: "36780283",
+        mobile: "93456789",
+        email: "derek.yim@wilson.example",
         contact: "MR Derek Yim",
         comments: ""
       }
@@ -609,7 +659,8 @@
       demo: false,
       view: "appointments",
       selectedDate: "",
-      meetings: []
+      meetings: [],
+      staff: []
     };
 
     const loginView = document.getElementById("login-view");
@@ -688,7 +739,8 @@
       const select = document.getElementById("for-select");
       const options = Array.isArray(staff) ? staff : [];
       if (!options.length) {
-        select.innerHTML = `<option value="">全部同事</option>`;
+        select.innerHTML = `<option value="Vincent Chan">Vincent Chan</option><option value="">全部同事</option>`;
+        select.value = selected || "Vincent Chan";
         return;
       }
       select.innerHTML = options.map((item) => {
@@ -696,7 +748,8 @@
         const label = item.label || value || "全部同事";
         return `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`;
       }).join("");
-      if (selected) select.value = selected;
+      if (selected !== undefined && selected !== null) select.value = selected;
+      else select.value = "Vincent Chan";
     }
 
     function filteredMeetings() {
@@ -708,12 +761,12 @@
       return state.meetings
         .filter((item) => !item.date || (item.date >= from && item.date <= to))
         .filter((item) => {
-          if (!state.demo || !owner || owner === "all") return true;
-          return item.owner === owner;
+          if (!owner || owner === "all") return true;
+          return (item.owner || "").trim() === owner.trim();
         })
         .filter((item) => {
           if (!search) return true;
-          return [item.company, item.contact, item.phone, item.address, item.id, item.owner]
+          return [item.company, item.contact, item.phone, item.tel, item.mobile, item.email, item.status, item.address, item.id, item.owner]
             .join(" ")
             .toLowerCase()
             .includes(search);
@@ -758,7 +811,7 @@
 
       title.textContent = `${state.selectedDate}  ${weekdayLabel(state.selectedDate)}`;
       subtitle.textContent = meetings.length
-        ? "按時間排列，方便出門前一次過睇晒地址、電話同聯絡人。"
+        ? "按時間排列，方便出門前一次過睇晒地址、Contact、Tel、Mobile、Email 同 Status。"
         : "呢日未有會議安排。";
       stats.innerHTML = `
         <span class="stat">${meetings.length} 個會議</span>
@@ -787,7 +840,13 @@
             </div>
             <div class="meta">
               <div>${item.address ? `<a href="${mapsUrl(item.address)}" target="_blank" rel="noopener">${escapeHtml(item.address)}</a>` : "未有地址"}</div>
-              <div>${item.phone ? `<a href="tel:${escapeHtml(item.phone)}">${escapeHtml(item.phone)}</a>` : "未有電話"} · ${escapeHtml(item.contact || "未有聯絡人")}</div>
+              <dl class="contact-grid">
+                <dt>STATUS</dt><dd>${escapeHtml(item.status || "未有 Status")}</dd>
+                <dt>CONTACT</dt><dd>${escapeHtml(item.contact || "未有聯絡人")}</dd>
+                <dt>TEL</dt><dd>${(item.tel || item.phone) ? `<a href="tel:${escapeHtml(item.tel || item.phone)}">${escapeHtml(item.tel || item.phone)}</a>` : "未有 Tel"}</dd>
+                <dt>MOBILE</dt><dd>${item.mobile ? `<a href="tel:${escapeHtml(item.mobile)}">${escapeHtml(item.mobile)}</a>` : "未有 Mobile"}</dd>
+                <dt>EMAIL</dt><dd>${item.email ? `<a href="mailto:${escapeHtml(item.email)}">${escapeHtml(item.email)}</a>` : "未有 Email"}</dd>
+              </dl>
             </div>
             <details class="comments">
               <summary>Comments</summary>
@@ -799,8 +858,13 @@
     }
 
     function render() {
+      setDefaultDates();
       const dates = datesInRange();
-      if (!dates.length) return;
+      if (!dates.length) {
+        document.getElementById("week-strip").innerHTML = "";
+        document.getElementById("timeline").innerHTML = `<div class="empty">請先選擇 From 同 To 日期。</div>`;
+        return;
+      }
       if (!dates.includes(state.selectedDate)) {
         const withMeetings = dates.find((date) => filteredMeetings().some((item) => item.date === date));
         state.selectedDate = withMeetings || dates[0];
@@ -812,18 +876,20 @@
           state.selectedDate = matches[0].date;
         }
       }
+      renderSalesChips();
       renderWeek();
       renderTimeline();
     }
+
+    const API_BASE = location.hostname.endsWith("github.io")
+      ? "https://delivered-pediatric-radio-lands.trycloudflare.com"
+      : "";
 
     async function api(path, payload) {
       if (location.protocol === "file:") {
         throw new Error("請用 start.bat 開啟，不要直接打開 HTML 檔。");
       }
-      if (location.hostname.endsWith("github.io")) {
-        throw new Error("GitHub Pages 不能登入舊 AMS。請用本機 start.bat 開啟 http://127.0.0.1:8765/ 。");
-      }
-      const response = await fetch(path, {
+      const response = await fetch(API_BASE + path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload || {})
@@ -835,16 +901,61 @@
       return data;
     }
 
+    function isIsoDate(value) {
+      return /^\d{4}-\d{2}-\d{2}$/.test(value || "");
+    }
+
     function applyLiveData(data) {
       state.meetings = data.meetings || [];
       if (data.filters) {
-        if (data.filters.from) document.getElementById("from-date").value = data.filters.from;
-        if (data.filters.to) document.getElementById("to-date").value = data.filters.to;
+        if (isIsoDate(data.filters.from)) document.getElementById("from-date").value = data.filters.from;
+        if (isIsoDate(data.filters.to)) document.getElementById("to-date").value = data.filters.to;
         document.getElementById("team-check").checked = Boolean(data.filters.team);
       }
-      fillStaff(data.staff, data.filters && data.filters.for);
-      setStatus(state.meetings.length ? "" : "已登入舊 AMS，但呢段日子未讀到會議。可以改日期再 Refresh。");
+      setDefaultDates();
+      fillStaff(data.staff, data.filters && Object.prototype.hasOwnProperty.call(data.filters, "for") ? data.filters.for : "Vincent Chan");
+      state.staff = data.staff || [];
+      const counts = salesCounts();
+      const summary = Object.keys(counts).map((name) => `${name} ${counts[name]}`).join(" · ");
+      setStatus(
+        state.meetings.length
+          ? `已讀取：${summary}。而家預設顯示 Vincent Chan，撳上面同事名可以轉去睇其他人。`
+          : "已登入舊 AMS，但呢段日子未讀到會議。可以改日期再 Refresh。"
+      );
       render();
+    }
+
+    function salesCounts() {
+      const from = document.getElementById("from-date").value;
+      const to = document.getElementById("to-date").value;
+      const counts = {};
+      (state.staff || []).forEach((item) => {
+        if (item.value) counts[item.value] = 0;
+      });
+      state.meetings.forEach((item) => {
+        if (item.date && (item.date < from || item.date > to)) return;
+        const owner = (item.owner || "").trim();
+        if (!owner) return;
+        counts[owner] = (counts[owner] || 0) + 1;
+      });
+      return counts;
+    }
+
+    function renderSalesChips() {
+      const box = document.getElementById("sales-chips");
+      if (!box) return;
+      const selected = document.getElementById("for-select").value;
+      const counts = salesCounts();
+      const names = Object.keys(counts);
+      if (!names.length) {
+        box.innerHTML = "";
+        return;
+      }
+      const total = Object.values(counts).reduce((sum, value) => sum + value, 0);
+      box.innerHTML = [
+        `<button class="sales-chip ${selected ? "" : "active"}" type="button" data-sales="">全部 ${total}</button>`,
+        ...names.map((name) => `<button class="sales-chip ${selected === name ? "active" : ""}" type="button" data-sales="${escapeHtml(name)}">${escapeHtml(name)} ${counts[name]}</button>`)
+      ].join("");
     }
 
     function showApp({ userId, demo }) {
@@ -877,10 +988,13 @@
         render();
         return;
       }
-      setStatus("正在由舊 AMS 讀取會議...");
+      setStatus("正在讀取全部 Sales 的會議，請稍等...");
       const data = await api("/api/appointments", {
         token: state.token,
-        filters: currentFilters()
+        filters: {
+          ...currentFilters(),
+          for: currentFilters().for
+        }
       });
       applyLiveData(data);
     }
@@ -926,7 +1040,10 @@
         const data = await api("/api/login", {
           userId,
           password,
-          filters: currentFilters()
+          filters: {
+            ...currentFilters(),
+            for: currentFilters().for || "Vincent Chan"
+          }
         });
         state.token = data.token;
         showApp({ userId, demo: false });
@@ -957,12 +1074,26 @@
         setStatus(err.message);
       }
     });
+    async function applyFilterChange() {
+      try {
+        if (state.demo) render();
+        else await refreshLive();
+      } catch (err) {
+        setStatus(err.message);
+      }
+    }
+
     document.getElementById("search-input").addEventListener("input", render);
-    document.getElementById("for-select").addEventListener("change", () => {
-      if (state.demo) render();
+    document.getElementById("for-select").addEventListener("change", render);
+    document.getElementById("sales-chips").addEventListener("click", (event) => {
+      const chip = event.target.closest("[data-sales]");
+      if (!chip) return;
+      document.getElementById("for-select").value = chip.dataset.sales;
+      render();
     });
-    document.getElementById("from-date").addEventListener("change", render);
-    document.getElementById("to-date").addEventListener("change", render);
+    document.getElementById("team-check").addEventListener("change", applyFilterChange);
+    document.getElementById("from-date").addEventListener("change", applyFilterChange);
+    document.getElementById("to-date").addEventListener("change", applyFilterChange);
 
     document.getElementById("week-strip").addEventListener("click", (event) => {
       const chip = event.target.closest("[data-date]");

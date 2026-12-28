@@ -641,7 +641,7 @@
       </label>
       <button class="btn btn-primary" type="submit">登入並讀取會議</button>
       <button id="demo-btn" class="btn btn-ghost" type="button">先睇示範畫面</button>
-      <p class="login-note">手機請打開 GitHub 的 ams.html。這部電腦要保持開機，並開住對外連線。密碼只會送到這部電腦，再登入舊 AMS，不會寫入這個 HTML 檔。</p>
+      <p class="login-note">手機請打開 http://achiever-ai.cloud/ams 。這部電腦要保持開機，並開住對外連線。密碼只會送到這部電腦，再登入舊 AMS，不會寫入這個 HTML 檔。</p>
     </form>
   </section>
 
@@ -1002,7 +1002,11 @@
       renderTimeline();
     }
 
-    const API_BASE = location.hostname.endsWith("github.io")
+    const API_BASE = (
+      location.hostname.endsWith("github.io") ||
+      location.hostname === "achiever-ai.cloud" ||
+      location.hostname === "www.achiever-ai.cloud"
+    )
       ? "https://delivered-pediatric-radio-lands.trycloudflare.com"
       : "";
 

@@ -915,13 +915,7 @@
       setDefaultDates();
       fillStaff(data.staff, data.filters && Object.prototype.hasOwnProperty.call(data.filters, "for") ? data.filters.for : "Vincent Chan");
       state.staff = data.staff || [];
-      const counts = salesCounts();
-      const summary = Object.keys(counts).map((name) => `${name} ${counts[name]}`).join(" · ");
-      setStatus(
-        state.meetings.length
-          ? `已讀取：${summary}。而家預設顯示 Vincent Chan，撳上面同事名可以轉去睇其他人。`
-          : "已登入舊 AMS，但呢段日子未讀到會議。可以改日期再 Refresh。"
-      );
+      setStatus(state.meetings.length ? "" : "已登入舊 AMS，但呢段日子未讀到會議。可以改日期再 Refresh。");
       render();
     }
 
